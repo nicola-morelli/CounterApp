@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="it" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Counter Crew</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="theme-color" content="#000000">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Counter Crew">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Traccia le tue attività e controlla come se la cavano gli altri amici nel gruppo.">
+    
+    <!-- Dynamic Icon & Manifest placeholder (popolato via JS) -->
+    <link id="pwa-icon" rel="apple-touch-icon" href="">
+    <link id="pwa-manifest" rel="manifest" href="">
+
+    <!-- Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        surface: '#0a0a0a',
+                        card: '#141414',
+                        border: '#262626',
+                        neon: '#ACFF00',
+                        neonHover: '#99e600',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS per animazioni e dettagli premium -->
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #000000;
+            color: #ffffff;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            overscroll-behavior-y: none;
+            min-height: 100dvh;
+        }
+
+        /* Pulsante +1 Glow & Ripple */
+        .btn-neon-glow {
+            box-shadow: 0 0 30px rgba(172, 255, 0, 0.25), inset 0 0 15px rgba(255, 255, 255, 0.3);
+            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+        .btn-neon-glow:active {
+            transform: scale(0.92);
+            box-shadow: 0 0 45px rgba(172, 255, 0, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.4);
+        }
+
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            100% { transform: scale(1.35); opacity: 0; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 0.6s cubic-bezier(0.215, 0.61, 0.355, 1) forwards;
+        }
+
+        @keyframes pop-in {
+            0% { opacity: 0; transform: translateY(10px) scale(0.98); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-pop-in {
+            animation: pop-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Custom Scrollbar minimalista */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #262626;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+
+        /* Safe area padding per iPhone con notch */
+        .pb-safe {
+            padding-bottom: max(1rem, env(safe-area-inset-bottom));
+        }
+        .pt-safe {
+            padding-top: max(1rem, env(safe-area-inset-top));
+        }
+    </style>
+</head>
+<body class="bg-black text-white antialiased selection:bg-[#ACFF00] selection:text-black">
+
+    <!-- Container principale centrato mobile-first -->
+    <div id="app" class="relative mx-auto flex min-h-[100dvh] w-full max-w-md flex-col bg-[#0a0a0a] shadow-2xl sm:border-x sm:border-[#262626]">
+
+        <!-- LOADING OVERLAY -->
+        <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black transition-opacity duration-300">
+            <div class="relative flex h-16 w-16 items-center justify-center">
+                <div class="h-16 w-16 animate-spin rounded-full border-4 border-[#262626] border-t-[#ACFF00]"></div>
+                <span class="absolute text-xl">⚡</span>
+            </div>
+            <p class="mt-4 text-sm font-medium tracking-wide text-zinc-400">Connessione a Counter Crew...</p>
+        </div>
+
+        <!-- VIEW 1: ACCESSO STANZA (PIN) -->
+        <section id="view-room" class="hidden flex-1 flex-col justify-between px-6 py-10 pt-safe pb-safe">
+            <div class="mt-8">
+                <div class="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#141414] border border-[#262626] text-3xl shadow-lg">
+                    🚀
+                </div>
+                <h1 class="text-4xl font-black tracking-tight text-white">
+                    Counter<span class="text-[#ACFF00]">Crew</span>
+                </h1>
+                <p class="mt-3 text-base leading-relaxed text-zinc-400">
+                    Tieni il conto insieme ai tuoi amici. Inserisci il codice della vostra stanza privata per iniziare.
+                </p>
+            </div>
+
+            <form id="room-form" class="mt-auto mb-8 space-y-4">
+                <div>
+                    <label for="room-code-input" class="mb-2 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                        Codice Stanza
+                    </label>
+                    <input 
+                        type="text" 
+                        id="room-code-input" 
+                        placeholder="es. amici2026" 
+                        autocomplete="off"
+                        autocapitalize="none"
+                        required
+                        class="w-full rounded-2xl border border-[#262626] bg-[#141414] px-5 py-4 text-lg font-semibold text-white placeholder-zinc-600 outline-none transition focus:border-[#ACFF00] focus:ring-1 focus:ring-[#ACFF00]"
+                    >
+                </div>
+                <button 
+                    type="submit" 
+                    class="w-full rounded-2xl bg-[#ACFF00] py-4 text-base font-extrabold text-black transition hover:bg-[#99e600] active:scale-[0.98]"
+                >
+                    Entra nella stanza
+                </button>
+                <p class="text-center text-xs text-zinc-600">
+                    I dati restano sincronizzati in tempo reale sul cloud.
+                </p>
+            </form>
+        </section>
+
+        <!-- VIEW 2: SELEZIONE / CREAZIONE PROFILO -->
+        <section id="view-profile" class="hidden flex-1 flex-col px-5 py-6 pt-safe pb-safe">
+            <div class="mb-6 flex items-center justify-between">
+                <div>
+                    <span class="inline-flex items-center gap-1.5 rounded-full bg-[#141414] border border-[#262626] px-3 py-1 text-xs font-medium text-zinc-300">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#ACFF00]"></span>
+                        Stanza: <strong id="profile-room-label" class="text-white"></strong>
+                    </span>
+                    <h2 class="mt-3 text-2xl font-extrabold tracking-tight">Chi sei?</h2>
+                </div>
+                <button id="btn-change-room-from-profile" class="rounded-xl border border-[#262626] bg-[#141414] px-3 py-2 text-xs font-medium text-zinc-400 transition hover:text-white">
+                    Cambia
+                </button>
+            </div>
+
+            <!-- Lista profili esistenti -->
+            <div id="existing-profiles-container" class="mb-6 space-y-2.5 overflow-y-auto max-h-[38vh] pr-1">
+                <!-- Popolato via JS -->
+            </div>
+
+            <!-- Stato vuoto se nessun profilo -->
+            <div id="empty-profiles-msg" class="hidden mb-6 rounded-2xl border border-dashed border-[#262626] bg-[#141414]/50 p-6 text-center">
+                <p class="text-sm text-zinc-400">Nessun partecipante in questa stanza.<br>Crea il primo profilo qui sotto!</p>
+            </div>
+
+            <!-- Crea nuovo profilo -->
+            <div class="mt-auto rounded-3xl border border-[#262626] bg-[#141414] p-5">
+                <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-zinc-400">Crea nuovo profilo</h3>
+                <form id="create-profile-form" class="space-y-4">
+                    <div>
+                        <label for="new-profile-name" class="mb-1.5 block text-xs font-medium text-zinc-500">Il tuo nome</label>
+                        <input 
+                            type="text" 
+                            id="new-profile-name" 
+                            placeholder="es. Marco" 
+                            maxlength="20"
+                            required
+                            class="w-full rounded-xl border border-[#262626] bg-[#0a0a0a] px-4 py-3 text-base font-semibold text-white placeholder-zinc-600 outline-none transition focus:border-[#ACFF00]"
+                        >
+                    </div>
+                    <div>
+                        <label class="mb-2 block text-xs font-medium text-zinc-500">Scegli il tuo avatar</label>
+                        <div id="emoji-picker" class="grid grid-cols-6 gap-2">
+                            <!-- Popolato via JS -->
+                        </div>
+                    </div>
+                    <button 
+                        type="submit" 
+                        class="w-full rounded-xl bg-[#ACFF00] py-3.5 text-sm font-extrabold text-black transition hover:bg-[#99e600] active:scale-[0.98]"
+                    >
+                        Crea e inizia
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- VIEW 3: DASHBOARD PRINCIPALE -->
+        <div id="view-main" class="hidden flex-1 flex-col pb-24">
+            <!-- Header fisso -->
+            <header class="sticky top-0 z-20 flex items-center justify-between border-b border-[#262626] bg-[#0a0a0a]/90 px-5 py-3.5 backdrop-blur-md pt-safe">
+                <div class="flex items-center gap-3">
+                    <div id="header-avatar" class="flex h-10 w-10 items-center justify-center rounded-full border border-[#262626] bg-[#141414] text-xl">
+                        😎
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <span id="header-name" class="text-sm font-bold text-white leading-none">Utente</span>
+                            <span id="header-rank-badge" class="rounded bg-[#ACFF00]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#ACFF00]">#1</span>
+                        </div>
+                        <p class="mt-0.5 text-[11px] font-medium text-zinc-500">
+                            Stanza: <span id="header-room" class="text-zinc-300"></span>
+                        </p>
+                    </div>
+                </div>
+                <button id="btn-open-settings" aria-label="Impostazioni" class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#262626] bg-[#141414] text-zinc-300 transition hover:text-white active:scale-95">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </button>
+            </header>
+
+            <!-- TAB 1: COUNTER PERSONALE -->
+            <main id="tab-counter" class="flex-1 flex flex-col px-5 pt-6 animate-pop-in">
+                <!-- Card Statistiche Personali -->
+                <div class="grid grid-cols-2 gap-3 mb-8">
+                    <div class="rounded-2xl border border-[#262626] bg-[#141414] p-4">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Il tuo totale</p>
+                        <p id="my-total-count" class="mt-1 text-4xl font-black tracking-tight text-white tabular-nums">0</p>
+                    </div>
+                    <div class="rounded-2xl border border-[#262626] bg-[#141414] p-4 flex flex-col justify-between">
+                        <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Posizione</p>
+                        <div class="flex items-baseline gap-1.5">
+                            <p id="my-rank-display" class="text-4xl font-black tracking-tight text-[#ACFF00] tabular-nums">-</p>
+                            <span id="my-rank-total" class="text-sm font-medium text-zinc-500">/ 0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grande Pulsante +1 -->
+                <div class="flex flex-1 flex-col items-center justify-center my-4">
+                    <div class="relative flex items-center justify-center">
+                        <!-- Anello animato al click -->
+                        <div id="pulse-ring" class="pointer-events-none absolute h-52 w-52 rounded-full bg-[#ACFF00] opacity-0"></div>
+                        
+                        <button 
+                            id="btn-increment" 
+                            class="btn-neon-glow relative z-10 flex h-52 w-52 flex-col items-center justify-center rounded-full bg-[#ACFF00] text-black select-none cursor-pointer"
+                        >
+                            <span class="text-6xl font-black tracking-tighter leading-none">+1</span>
+                            <span class="mt-1.5 text-xs font-extrabold uppercase tracking-widest opacity-70">Tocca ora</span>
+                        </button>
+                    </div>
+
+                    <!-- Nota opzionale -->
+                    <div class="mt-8 w-full">
+                        <input 
+                            type="text" 
+                            id="increment-note-input" 
+                            placeholder="Aggiungi una nota opzionale..." 
+                            maxlength="60"
+                            class="w-full rounded-xl border border-[#262626] bg-[#141414] px-4 py-3 text-center text-sm text-white placeholder-zinc-600 outline-none transition focus:border-[#ACFF00]"
+                        >
+                    </div>
+
+                    <!-- Undo discreto & Ultima attività -->
+                    <div class="mt-4 flex w-full items-center justify-between px-1">
+                        <p id="last-activity-text" class="text-xs text-zinc-500 truncate pr-2">
+                            Nessuna attività registrata
+                        </p>
+                        <button 
+                            id="btn-undo" 
+                            disabled
+                            class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[#262626] bg-[#141414] px-3 py-1.5 text-xs font-semibold text-zinc-300 transition hover:bg-[#1f1f1f] hover:text-white disabled:opacity-30 disabled:pointer-events-none"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+                            Undo (-1)
+                        </button>
+                    </div>
+                </div>
+            </main>
+
+            <!-- TAB 2: CLASSIFICA LIVE -->
+            <main id="tab-leaderboard" class="hidden flex-1 flex-col px-5 pt-6 animate-pop-in">
+                <div class="mb-5 flex items-end justify-between">
+                    <div>
+                        <h2 class="text-2xl font-extrabold tracking-tight">Classifica Live</h2>
+                        <p class="text-xs text-zinc-500 mt-0.5">Aggiornata in tempo reale</p>
+                    </div>
+                    <span id="leaderboard-count-badge" class="rounded-full bg-[#141414] border border-[#262626] px-3 py-1 text-xs font-semibold text-zinc-300">
+                        0 amici
+                    </span>
+                </div>
+
+                <div id="leaderboard-list" class="space-y-3">
+                    <!-- Popolato via JS -->
+                </div>
+            </main>
+
+            <!-- TAB 3: CRONOLOGIA & STATISTICHE -->
+            <main id="tab-history" class="hidden flex-1 flex-col px-5 pt-6 animate-pop-in">
+                <h2 class="text-2xl font-extrabold tracking-tight mb-4">Statistiche & Log</h2>
+
+                <!-- Statistiche Riassuntive Annuali -->
+                <div class="grid grid-cols-3 gap-2.5 mb-6">
+                    <div class="rounded-2xl border border-[#262626] bg-[#141414] p-3 text-center">
+                        <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Totale Gruppo</p>
+                        <p id="stat-group-total" class="mt-1 text-2xl font-black text-[#ACFF00] tabular-nums">0</p>
+                    </div>
+                    <div class="rounded-2xl border border-[#262626] bg-[#141414] p-3 text-center">
+                        <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Giorni Attivi</p>
+                        <p id="stat-active-days" class="mt-1 text-2xl font-black text-white tabular-nums">0</p>
+                    </div>
+                    <div class="rounded-2xl border border-[#262626] bg-[#141414] p-3 text-center">
+                        <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Leader Mese</p>
+                        <p id="stat-month-leader" class="mt-1 text-sm font-bold text-white truncate leading-7">-</p>
+                    </div>
+                </div>
+
+                <div class="mb-3 flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500">Attività recenti</h3>
+                    <span class="text-[11px] text-zinc-600">Puoi eliminare solo le tue</span>
+                </div>
+
+                <div id="activity-log-list" class="space-y-2.5">
+                    <!-- Popolato via JS -->
+                </div>
+            </main>
+
+            <!-- Bottom Navigation Bar -->
+            <nav class="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-[#262626] bg-[#0a0a0a]/95 px-6 pt-2 pb-safe backdrop-blur-lg">
+                <div class="grid grid-cols-3 gap-2">
+                    <button data-tab="counter" class="nav-btn flex flex-col items-center justify-center rounded-xl py-2 text-[#ACFF00] transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                        <span class="mt-1 text-[10px] font-bold">Counter</span>
+                    </button>
+                    <button data-tab="leaderboard" class="nav-btn flex flex-col items-center justify-center rounded-xl py-2 text-zinc-500 transition hover:text-zinc-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                        <span class="mt-1 text-[10px] font-bold">Classifica</span>
+                    </button>
+                    <button data-tab="history" class="nav-btn flex flex-col items-center justify-center rounded-xl py-2 text-zinc-500 transition hover:text-zinc-300">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+                        <span class="mt-1 text-[10px] font-bold">Log & Stat</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+
+        <!-- MODAL IMPOSTAZIONI -->
+        <div id="settings-modal" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+            <div class="w-full max-w-sm rounded-3xl border border-[#262626] bg-[#141414] p-6 animate-pop-in">
+                <div class="flex items-center justify-between mb-5">
+                    <h3 class="text-lg font-extrabold">Impostazioni</h3>
+                    <button id="btn-close-settings" class="rounded-full bg-[#262626] p-2 text-zinc-400 hover:text-white">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                    </button>
+                </div>
+                
+                <div class="space-y-3">
+                    <div class="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-4 flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-zinc-500">Codice Stanza</p>
+                            <p id="settings-room-code" class="font-bold text-white"></p>
+                        </div>
+                        <button id="btn-copy-room" class="rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-700">
+                            Copia
+                        </button>
+                    </div>
+
+                    <button id="btn-switch-profile" class="w-full rounded-2xl border border-[#262626] bg-[#0a0a0a] py-3.5 text-sm font-bold text-white transition hover:bg-[#1f1f1f]">
+                        Cambia profilo
+                    </button>
+
+                    <button id="btn-leave-room" class="w-full rounded-2xl border border-red-500/30 bg-red-500/10 py-3.5 text-sm font-bold text-red-400 transition hover:bg-red-500/20">
+                        Esci dalla stanza
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOAST NOTIFICATION -->
+        <div id="toast-container" class="pointer-events-none fixed top-5 left-1/2 z-50 flex w-full max-w-xs -translate-x-1/2 flex-col items-center gap-2 px-4"></div>
+
+    </div>
+
+    <!-- FIREBASE & APPLICATION LOGIC -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, 
+            onSnapshot, increment, serverTimestamp 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. CONFIGURAZIONE PWA DINAMICA (Manifest & Icon)
+        // ==========================================
+        function setupPWA() {
+            const svgIcon = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                    <rect width="512" height="512" rx="120" fill="#000000"/>
+                    <circle cx="256" cy="256" r="170" fill="#ACFF00"/>
+                    <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="190" fill="#000000">+1</text>
+                </svg>`;
+            const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
+            document.getElementById('pwa-icon').href = iconUrl;
+
+            const manifest = {
+                name: "Counter Crew",
+                short_name: "CounterCrew",
+                description: "Traccia le attività di gruppo con i tuoi amici in tempo reale.",
+                start_url: window.location.href,
+                display: "standalone",
+                background_color: "#000000",
+                theme_color: "#000000",
+                orientation: "portrait",
+                icons: [
+                    { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+                    { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+                ]
+            };
+            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+        }
+        setupPWA();
+
+        // ==========================================
+        // 2. INIZIALIZZAZIONE FIREBASE & STATO
+        // ==========================================
+        const firebaseConfig = {
+            apiKey: "AIzaSyBWGSc-M_bGFEGU1ISkJCspm5H5Z4he3Dc",
+            authDomain: "counter-app-8afc6.firebaseapp.com",
+            projectId: "counter-app-8afc6",
+            storageBucket: "counter-app-8afc6.firebasestorage.app",
+            messagingSenderId: "870883059643",
+            appId: "1:870883059643:web:79d8f247d7e40a7cbec69e"
+        };
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // Stato applicazione
+        const EMOJIS = ['😎', '💩', '🔥', '🚀', '👑', '⚡', '🍻', '🍕', '🎯', '🐺', '💀', '🤖'];
+        let selectedEmoji = EMOJIS[0];
+
+        let state = {
+            roomCode: localStorage.getItem('cc_room_code') || null,
+            profileId: localStorage.getItem('cc_profile_id') || null,
+            profiles: [],
+            logs: [],
+            unsubProfiles: null,
+            unsubLogs: null,
+            activeTab: 'counter'
+        };
+
+        // Helper UI Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'error' 
+                ? 'bg-red-950/90 border-red-500/40 text-red-200' 
+                : 'bg-[#141414]/95 border-[#ACFF00]/40 text-white';
+            
+            toast.className = `animate-pop-in flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold shadow-xl backdrop-blur-md ${colors}`;
+            toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '✓'}</span><span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(-10px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 2600);
+        }
+
+        // Gestione Viste
+        function showView(viewId) {
+            ['view-room', 'view-profile', 'view-main'].forEach(id => {
+                const el = document.getElementById(id);
+                if (id === viewId) {
+                    el.classList.remove('hidden');
+                    el.classList.add('flex');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            });
+        }
+
+        function hideLoading() {
+            const loader = document.getElementById('loading-screen');
+            loader.style.opacity = '0';
+            setTimeout(() => loader.classList.add('hidden'), 300);
+        }
+
+        // ==========================================
+        // 3. SINCRONIZZAZIONE FIRESTORE (In tempo reale)
+        // Percorso pulito e allineato alle Rules: rooms/{roomId}/members e rooms/{roomId}/logs
+        // ==========================================
+        function getProfilesCollection(roomCode) {
+            return collection(db, 'rooms', roomCode, 'members');
+        }
+        function getLogsCollection(roomCode) {
+            return collection(db, 'rooms', roomCode, 'logs');
+        }
+
+        function unsubscribeAll() {
+            if (state.unsubProfiles) { state.unsubProfiles(); state.unsubProfiles = null; }
+            if (state.unsubLogs) { state.unsubLogs(); state.unsubLogs = null; }
+        }
+
+        function subscribeToRoom(roomCode) {
+            if (!currentUser || !db) return;
+            unsubscribeAll();
+
+            // Ascolta profili
+            state.unsubProfiles = onSnapshot(
+                getProfilesCollection(roomCode),
+                (snapshot) => {
+                    state.profiles = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    state.profiles.sort((a, b) => (b.count || 0) - (a.count || 0));
+                    
+                    renderProfilesList();
+                    if (state.profileId) {
+                        const myProfile = state.profiles.find(p => p.id === state.profileId);
+                        if (myProfile) {
+                            renderDashboard();
+                        } else {
+                            state.profileId = null;
+                            localStorage.removeItem('cc_profile_id');
+                            showView('view-profile');
+                        }
+                    }
+                },
+                (err) => {
+                    console.error("Errore lettura profili:", err);
+                    showToast("Errore di sincronizzazione profili", "error");
+                }
+            );
+
+            // Ascolta log attività
+            state.unsubLogs = onSnapshot(
+                getLogsCollection(roomCode),
+                (snapshot) => {
+                    state.logs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    state.logs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+                    renderHistoryAndStats();
+                    renderDashboardLastActivity();
+                },
+                (err) => {
+                    console.error("Errore lettura log:", err);
+                }
+            );
+        }
+
+        // ==========================================
+        // 4. AZIONI UTENTE & RENDER
+        // ==========================================
+        function renderEmojiPicker() {
+            const container = document.getElementById('emoji-picker');
+            container.innerHTML = '';
+            EMOJIS.forEach(emoji => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.textContent = emoji;
+                const isSelected = emoji === selectedEmoji;
+                btn.className = `flex h-11 items-center justify-center rounded-xl border text-xl transition ${
+                    isSelected 
+                        ? 'border-[#ACFF00] bg-[#ACFF00]/15 scale-105' 
+                        : 'border-[#262626] bg-[#0a0a0a] hover:bg-[#1f1f1f]'
+                }`;
+                btn.onclick = () => {
+                    selectedEmoji = emoji;
+                    renderEmojiPicker();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderProfilesList() {
+            const container = document.getElementById('existing-profiles-container');
+            const emptyMsg = document.getElementById('empty-profiles-msg');
+            document.getElementById('profile-room-label').textContent = state.roomCode;
+
+            container.innerHTML = '';
+            if (state.profiles.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                return;
+            }
+            emptyMsg.classList.add('hidden');
+
+            state.profiles.forEach(profile => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'flex w-full items-center justify-between rounded-2xl border border-[#262626] bg-[#141414] p-3.5 text-left transition hover:border-[#ACFF00]/50 active:scale-[0.98]';
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0a0a0a] text-2xl border border-[#262626]">${profile.emoji || '😎'}</span>
+                        <div>
+                            <p class="font-bold text-white">${escapeHtml(profile.name)}</p>
+                            <p class="text-xs text-zinc-500">${profile.count || 0} punti totali</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold text-[#ACFF00]">Scegli →</span>
+                `;
+                btn.onclick = () => {
+                    state.profileId = profile.id;
+                    localStorage.setItem('cc_profile_id', profile.id);
+                    renderDashboard();
+                    showView('view-main');
+                    showToast(`Bentornato, ${profile.name}!`);
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function renderDashboard() {
+            const myProfile = state.profiles.find(p => p.id === state.profileId);
+            if (!myProfile) return;
+
+            const rankIndex = state.profiles.findIndex(p => p.id === state.profileId);
+            const rank = rankIndex !== -1 ? rankIndex + 1 : '-';
+
+            document.getElementById('header-avatar').textContent = myProfile.emoji || '😎';
+            document.getElementById('header-name').textContent = myProfile.name;
+            document.getElementById('header-rank-badge').textContent = `#${rank}`;
+            document.getElementById('header-room').textContent = state.roomCode;
+            document.getElementById('settings-room-code').textContent = state.roomCode;
+
+            document.getElementById('my-total-count').textContent = myProfile.count || 0;
+            document.getElementById('my-rank-display').textContent = `#${rank}`;
+            document.getElementById('my-rank-total').textContent = `/ ${state.profiles.length}`;
+
+            renderLeaderboard();
+            renderDashboardLastActivity();
+        }
+
+        function renderDashboardLastActivity() {
+            const myLogs = state.logs.filter(l => l.memberId === state.profileId);
+            const lastText = document.getElementById('last-activity-text');
+            const undoBtn = document.getElementById('btn-undo');
+
+            if (myLogs.length > 0) {
+                const latest = myLogs[0];
+                const timeStr = formatRelativeDate(latest.timestamp);
+                lastText.textContent = `Ultimo: ${timeStr}${latest.note ? ' • ' + latest.note : ''}`;
+                undoBtn.disabled = false;
+            } else {
+                lastText.textContent = 'Nessuna attività registrata';
+                undoBtn.disabled = true;
+            }
+        }
+
+        function renderLeaderboard() {
+            const list = document.getElementById('leaderboard-list');
+            document.getElementById('leaderboard-count-badge').textContent = `${state.profiles.length} ${state.profiles.length === 1 ? 'amico' : 'amici'}`;
+            list.innerHTML = '';
+
+            if (state.profiles.length === 0) {
+                list.innerHTML = `<div class="rounded-2xl border border-dashed border-[#262626] p-8 text-center text-sm text-zinc-500">Nessun dato in classifica.</div>`;
+                return;
+            }
+
+            const maxCount = Math.max(...state.profiles.map(p => p.count || 0), 1);
+
+            state.profiles.forEach((profile, idx) => {
+                const isMe = profile.id === state.profileId;
+                const percent = Math.round(((profile.count || 0) / maxCount) * 100);
+                let medal = `<span class="text-xs font-black text-zinc-500">#${idx + 1}</span>`;
+                if (idx === 0) medal = '<span class="text-lg">🥇</span>';
+                else if (idx === 1) medal = '<span class="text-lg">🥈</span>';
+                else if (idx === 2) medal = '<span class="text-lg">🥉</span>';
+
+                const card = document.createElement('div');
+                card.className = `rounded-2xl border p-4 transition ${
+                    isMe 
+                        ? 'border-[#ACFF00]/50 bg-[#141414] shadow-[0_0_20px_rgba(172,255,0,0.06)]' 
+                        : 'border-[#262626] bg-[#141414]'
+                }`;
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-2.5">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="flex w-7 justify-center">${medal}</div>
+                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0a0a0a] border border-[#262626] text-xl">${profile.emoji || '😎'}</span>
+                            <div class="truncate">
+                                <div class="flex items-center gap-2">
+                                    <p class="font-bold text-white truncate">${escapeHtml(profile.name)}</p>
+                                    ${isMe ? '<span class="rounded bg-[#ACFF00] px-1.5 py-0.5 text-[9px] font-black uppercase text-black">TU</span>' : ''}
+                                </div>
+                            </div>
+                        </div>
+                        <span class="text-2xl font-black tabular-nums ${isMe ? 'text-[#ACFF00]' : 'text-white'}">${profile.count || 0}</span>
+                    </div>
+                    <div class="h-1.5 w-full overflow-hidden rounded-full bg-[#262626]">
+                        <div class="h-full rounded-full transition-all duration-500 ${isMe ? 'bg-[#ACFF00]' : 'bg-zinc-500'}" style="width: ${percent}%"></div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function renderHistoryAndStats() {
+            const totalGroup = state.profiles.reduce((sum, p) => sum + (p.count || 0), 0);
+            document.getElementById('stat-group-total').textContent = totalGroup;
+
+            const uniqueDays = new Set();
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const monthCounts = {};
+
+            state.logs.forEach(log => {
+                if (!log.timestamp) return;
+                const d = new Date(log.timestamp);
+                uniqueDays.add(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`);
+                if (d.getMonth() === currentMonth && d.getFullYear() === currentYear) {
+                    monthCounts[log.memberId] = (monthCounts[log.memberId] || 0) + 1;
+                }
+            });
+
+            document.getElementById('stat-active-days').textContent = uniqueDays.size;
+
+            let monthLeaderName = '-';
+            let maxMonth = 0;
+            Object.entries(monthCounts).forEach(([pId, cnt]) => {
+                if (cnt > maxMonth) {
+                    maxMonth = cnt;
+                    const prof = state.profiles.find(p => p.id === pId);
+                    if (prof) monthLeaderName = prof.name;
+                }
+            });
+            document.getElementById('stat-month-leader').textContent = monthLeaderName;
+
+            const list = document.getElementById('activity-log-list');
+            list.innerHTML = '';
+
+            if (state.logs.length === 0) {
+                list.innerHTML = `<div class="rounded-2xl border border-dashed border-[#262626] p-8 text-center text-sm text-zinc-500">Ancora nessun +1 registrato in questa stanza.</div>`;
+                return;
+            }
+
+            state.logs.slice(0, 60).forEach(log => {
+                const isMine = log.memberId === state.profileId;
+                const item = document.createElement('div');
+                item.className = 'flex items-center justify-between rounded-2xl border border-[#262626] bg-[#141414] px-3.5 py-3';
+                item.innerHTML = `
+                    <div class="flex items-center gap-3 min-w-0 pr-2">
+                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0a0a0a] border border-[#262626] text-lg">${log.emoji || '😎'}</span>
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-white truncate">
+                                ${escapeHtml(log.memberName || 'Utente')} <span class="text-[#ACFF00] font-black">+1</span>
+                            </p>
+                            <p class="text-[11px] text-zinc-500 truncate">
+                                ${formatFullDate(log.timestamp)}${log.note ? ' • ' + escapeHtml(log.note) : ''}
+                            </p>
+                        </div>
+                    </div>
+                    ${isMine ? `
+                        <button data-delete-id="${log.id}" aria-label="Elimina voce" class="btn-del-log shrink-0 rounded-lg border border-red-500/20 bg-red-500/10 p-2 text-red-400 transition hover:bg-red-500/20">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                        </button>
+                    ` : ''}
+                `;
+                list.appendChild(item);
+            });
+
+            list.querySelectorAll('.btn-del-log').forEach(btn => {
+                btn.onclick = () => deleteLogEntry(btn.dataset.deleteId);
+            });
+        }
+
+        async function deleteLogEntry(logId) {
+            if (!currentUser || !state.roomCode || !state.profileId) return;
+            try {
+                const logRef = doc(db, 'rooms', state.roomCode, 'logs', logId);
+                const profileRef = doc(db, 'rooms', state.roomCode, 'members', state.profileId);
+                
+                await deleteDoc(logRef);
+                await updateDoc(profileRef, { count: increment(-1) });
+                showToast("Voce rimossa e contatore aggiornato");
+            } catch (err) {
+                console.error(err);
+                showToast("Errore durante l'eliminazione", "error");
+            }
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+        function formatRelativeDate(ms) {
+            if (!ms) return '';
+            const diffSec = Math.floor((Date.now() - ms) / 1000);
+            if (diffSec < 60) return 'Adesso';
+            if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m fa`;
+            if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h fa`;
+            const d = new Date(ms);
+            return d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' });
+        }
+        function formatFullDate(ms) {
+            if (!ms) return '';
+            const d = new Date(ms);
+            return d.toLocaleString('it-IT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        }
+
+        // ==========================================
+        // 5. EVENT LISTENERS
+        // ==========================================
+        document.getElementById('room-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const raw = document.getElementById('room-code-input').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
+            if (raw.length < 3) {
+                showToast("Usa almeno 3 lettere o numeri", "error");
+                return;
+            }
+            state.roomCode = raw;
+            state.profileId = null;
+            localStorage.setItem('cc_room_code', raw);
+            localStorage.removeItem('cc_profile_id');
+            subscribeToRoom(raw);
+            showView('view-profile');
+        });
+
+        document.getElementById('create-profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const nameInput = document.getElementById('new-profile-name');
+            const name = nameInput.value.trim();
+            if (!name || !currentUser || !state.roomCode) return;
+
+            try {
+                const docRef = await addDoc(getProfilesCollection(state.roomCode), {
+                    name,
+                    emoji: selectedEmoji,
+                    count: 0,
+                    createdAt: serverTimestamp()
+                });
+                nameInput.value = '';
+                state.profileId = docRef.id;
+                localStorage.setItem('cc_profile_id', docRef.id);
+                renderDashboard();
+                showView('view-main');
+                showToast(`Benvenuto nella crew, ${name}!`);
+            } catch (err) {
+                console.error(err);
+                showToast("Errore creazione profilo", "error");
+            }
+        });
+
+        let isIncrementing = false;
+        document.getElementById('btn-increment').addEventListener('click', async () => {
+            if (isIncrementing || !currentUser || !state.roomCode || !state.profileId) return;
+            const myProfile = state.profiles.find(p => p.id === state.profileId);
+            if (!myProfile) return;
+
+            isIncrementing = true;
+            if (navigator.vibrate) navigator.vibrate(25);
+            const ring = document.getElementById('pulse-ring');
+            ring.classList.remove('animate-pulse-ring');
+            void ring.offsetWidth;
+            ring.classList.add('animate-pulse-ring');
+
+            const noteInput = document.getElementById('increment-note-input');
+            const note = noteInput.value.trim();
+            noteInput.value = '';
+
+            try {
+                const profileRef = doc(db, 'rooms', state.roomCode, 'members', state.profileId);
+                await updateDoc(profileRef, { count: increment(1) });
+                await addDoc(getLogsCollection(state.roomCode), {
+                    memberId: state.profileId,
+                    memberName: myProfile.name,
+                    emoji: myProfile.emoji,
+                    note: note || '',
+                    timestamp: Date.now()
+                });
+                showToast("+1 aggiunto!");
+            } catch (err) {
+                console.error(err);
+                showToast("Errore di rete, riprova", "error");
+            } finally {
+                isIncrementing = false;
+            }
+        });
+
+        document.getElementById('btn-undo').addEventListener('click', async () => {
+            const myLogs = state.logs.filter(l => l.memberId === state.profileId);
+            if (myLogs.length === 0) return;
+            await deleteLogEntry(myLogs[0].id);
+        });
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                state.activeTab = tab;
+
+                ['counter', 'leaderboard', 'history'].forEach(t => {
+                    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+                });
+
+                document.querySelectorAll('.nav-btn').forEach(b => {
+                    const active = b.dataset.tab === tab;
+                    b.classList.toggle('text-[#ACFF00]', active);
+                    b.classList.toggle('text-zinc-500', !active);
+                });
+            });
+        });
+
+        const settingsModal = document.getElementById('settings-modal');
+        document.getElementById('btn-open-settings').addEventListener('click', () => settingsModal.classList.remove('hidden'));
+        document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
+        settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
+
+        document.getElementById('btn-copy-room').addEventListener('click', () => {
+            const temp = document.createElement('input');
+            temp.value = state.roomCode;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast("Codice stanza copiato!");
+        });
+
+        document.getElementById('btn-switch-profile').addEventListener('click', () => {
+            settingsModal.classList.add('hidden');
+            state.profileId = null;
+            localStorage.removeItem('cc_profile_id');
+            showView('view-profile');
+        });
+
+        function leaveRoom() {
+            settingsModal.classList.add('hidden');
+            unsubscribeAll();
+            state.roomCode = null;
+            state.profileId = null;
+            state.profiles = [];
+            state.logs = [];
+            localStorage.removeItem('cc_room_code');
+            localStorage.removeItem('cc_profile_id');
+            document.getElementById('room-code-input').value = '';
+            showView('view-room');
+        }
+        document.getElementById('btn-leave-room').addEventListener('click', leaveRoom);
+        document.getElementById('btn-change-room-from-profile').addEventListener('click', leaveRoom);
+
+        // ==========================================
+        // 6. AVVIO APP
+        // ==========================================
+        async function initApp() {
+            renderEmojiPicker();
+            try {
+                if (!firebaseConfig) {
+                    throw new Error("Configurazione database mancante.");
+                }
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+
+                if (state.roomCode) {
+                    subscribeToRoom(state.roomCode);
+                    if (state.profileId) {
+                        showView('view-main');
+                    } else {
+                        showView('view-profile');
+                    }
+                } else {
+                    showView('view-room');
+                }
+            } catch (err) {
+                console.error("Errore init:", err);
+                showToast("Impossibile connettersi al cloud", "error");
+                showView('view-room');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        window.addEventListener('load', initApp);
+    </script>
+</body>
+</html>
