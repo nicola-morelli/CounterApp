@@ -3,13 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Counter App</title>
+    <title>CounterApp</title>
     
     <!-- PWA Meta Tags -->
     <meta name="theme-color" content="#000000">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Counter App">
+    <meta name="apple-mobile-web-app-title" content="CounterApp">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="description" content="Traccia le tue attività e controlla come se la cavano gli altri amici nel gruppo.">
     
@@ -117,52 +117,54 @@
 
         <!-- LOADING OVERLAY -->
         <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black transition-opacity duration-300">
-            <div class="relative flex h-16 w-16 items-center justify-center">
-                <div class="h-16 w-16 animate-spin rounded-full border-4 border-[#262626] border-t-[#ACFF00]"></div>
-                <span class="absolute text-xl">⚡</span>
-            </div>
-            <p class="mt-4 text-sm font-medium tracking-wide text-zinc-400">Connessione a Counter App...</p>
+            <div class="h-10 w-10 animate-spin rounded-full border-2 border-[#262626] border-t-[#ACFF00]"></div>
+            <p class="mt-4 text-xs font-medium tracking-wide text-zinc-500">Connessione a CounterApp...</p>
         </div>
 
-        <!-- VIEW 1: ACCESSO STANZA (PIN) -->
-        <section id="view-room" class="hidden flex-1 flex-col justify-between px-6 py-10 pt-safe pb-safe">
-            <div class="mt-8">
-                <div class="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#141414] border border-[#262626] text-3xl shadow-lg">
-                    🚀
+        <!-- VIEW 1: ACCESSO STANZA (REDESIGN PULITO & MINIMAL) -->
+        <section id="view-room" class="hidden flex-1 flex-col justify-center px-6 py-10 pt-safe pb-safe">
+            <div class="w-full">
+                <!-- Wordmark sobrio senza icone decorative -->
+                <div class="mb-10">
+                    <p class="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#ACFF00]">
+                        Live Tracker
+                    </p>
+                    <h1 class="text-4xl font-black tracking-tight text-white">
+                        Counter<span class="text-[#ACFF00]">App</span>
+                    </h1>
+                    <p class="mt-3 text-sm leading-relaxed text-zinc-400">
+                        Tieni traccia dei tuoi progressi e dai un'occhiata a come se la stanno cavando i tuoi amici
+                    </p>
                 </div>
-                <h1 class="text-4xl font-black tracking-tight text-white">
-                    Counter<span class="text-[#ACFF00]">App</span>
-                </h1>
-                <p class="mt-3 text-base leading-relaxed text-zinc-400">
-                    Tieni traccia dei tuoi progressi e dai un'occhiata a come se la stanno cavando i tuoi amici
+
+                <!-- Card form compatta -->
+                <form id="room-form" class="rounded-3xl border border-[#262626] bg-[#141414] p-5 space-y-4">
+                    <div>
+                        <label for="room-code-input" class="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                            Codice Stanza
+                        </label>
+                        <input 
+                            type="text" 
+                            id="room-code-input" 
+                            placeholder="es. calcetto" 
+                            autocomplete="off"
+                            autocapitalize="none"
+                            required
+                            class="w-full rounded-xl border border-[#262626] bg-[#0a0a0a] px-4 py-3.5 text-base font-semibold text-white placeholder-zinc-600 outline-none transition focus:border-[#ACFF00]"
+                        >
+                    </div>
+                    <button 
+                        type="submit" 
+                        class="w-full rounded-xl bg-[#ACFF00] py-3.5 text-sm font-extrabold text-black transition hover:bg-[#99e600] active:scale-[0.98]"
+                    >
+                        Entra nella stanza
+                    </button>
+                </form>
+
+                <p class="mt-5 text-center text-[11px] text-zinc-600">
+                    Inserisci un nuovo codice per creare un gruppo o uno esistente per unirti.
                 </p>
             </div>
-
-            <form id="room-form" class="mt-auto mb-8 space-y-4">
-                <div>
-                    <label for="room-code-input" class="mb-2 block text-xs font-semibold uppercase tracking-wider text-zinc-500">
-                        Codice Stanza
-                    </label>
-                    <input 
-                        type="text" 
-                        id="room-code-input" 
-                        placeholder="es. calcetto" 
-                        autocomplete="off"
-                        autocapitalize="none"
-                        required
-                        class="w-full rounded-2xl border border-[#262626] bg-[#141414] px-5 py-4 text-lg font-semibold text-white placeholder-zinc-600 outline-none transition focus:border-[#ACFF00] focus:ring-1 focus:ring-[#ACFF00]"
-                    >
-                </div>
-                <button 
-                    type="submit" 
-                    class="w-full rounded-2xl bg-[#ACFF00] py-4 text-base font-extrabold text-black transition hover:bg-[#99e600] active:scale-[0.98]"
-                >
-                    Entra nella stanza
-                </button>
-                <p class="text-center text-xs text-zinc-600">
-                    I dati restano sincronizzati in tempo reale sul cloud.
-                </p>
-            </form>
         </section>
 
         <!-- VIEW 2: SELEZIONE / CREAZIONE PROFILO -->
@@ -170,7 +172,7 @@
             <div class="mb-6 flex items-center justify-between">
                 <div>
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-[#141414] border border-[#262626] px-3 py-1 text-xs font-medium text-zinc-300">
-                        <span class="h-1.5 w-1.5 rounded-full bg-[#ACFF00]"></span>
+                        <span id="profile-room-emoji" class="text-sm leading-none">👥</span>
                         Stanza: <strong id="profile-room-label" class="text-white"></strong>
                     </span>
                     <h2 class="mt-3 text-2xl font-extrabold tracking-tight">Chi sei?</h2>
@@ -206,7 +208,18 @@
                         >
                     </div>
                     <div>
-                        <label class="mb-2 block text-xs font-medium text-zinc-500">Scegli il tuo avatar</label>
+                        <label class="mb-2 block text-xs font-medium text-zinc-500">Scegli il tuo avatar (o scrivi qualsiasi emoji)</label>
+                        <div class="flex items-center gap-2 mb-2.5">
+                            <input 
+                                type="text" 
+                                id="custom-profile-emoji" 
+                                maxlength="4"
+                                value="😎"
+                                aria-label="Emoji personalizzata profilo"
+                                class="h-11 w-14 shrink-0 rounded-xl border border-[#ACFF00] bg-[#0a0a0a] text-center text-2xl outline-none"
+                            >
+                            <p class="text-[11px] text-zinc-500 leading-tight">Tocca un'emoji rapida qui sotto oppure incollane/scrivine una dalla tastiera.</p>
+                        </div>
                         <div id="emoji-picker" class="grid grid-cols-6 gap-2">
                             <!-- Popolato via JS -->
                         </div>
@@ -234,8 +247,9 @@
                             <span id="header-name" class="text-sm font-bold text-white leading-none">Utente</span>
                             <span id="header-rank-badge" class="rounded bg-[#ACFF00]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#ACFF00]">#1</span>
                         </div>
-                        <p class="mt-0.5 text-[11px] font-medium text-zinc-500">
-                            Stanza: <span id="header-room" class="text-zinc-300"></span>
+                        <p class="mt-0.5 text-[11px] font-medium text-zinc-500 flex items-center gap-1">
+                            <span id="header-room-emoji" class="text-xs leading-none">👥</span>
+                            <span id="header-room" class="text-zinc-300"></span>
                         </p>
                     </div>
                 </div>
@@ -370,34 +384,76 @@
             </nav>
         </div>
 
-        <!-- MODAL IMPOSTAZIONI -->
+        <!-- MODAL IMPOSTAZIONI (CON MODIFICA PROFILO & EMOJI GRUPPO) -->
         <div id="settings-modal" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-            <div class="w-full max-w-sm rounded-3xl border border-[#262626] bg-[#141414] p-6 animate-pop-in">
-                <div class="flex items-center justify-between mb-5">
+            <div class="w-full max-w-sm rounded-3xl border border-[#262626] bg-[#141414] p-5 max-h-[90dvh] overflow-y-auto animate-pop-in">
+                <div class="flex items-center justify-between mb-4">
                     <h3 class="text-lg font-extrabold">Impostazioni</h3>
                     <button id="btn-close-settings" class="rounded-full bg-[#262626] p-2 text-zinc-400 hover:text-white">
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
                 </div>
                 
-                <div class="space-y-3">
-                    <div class="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-4 flex items-center justify-between">
-                        <div>
-                            <p class="text-xs text-zinc-500">Codice Stanza</p>
-                            <p id="settings-room-code" class="font-bold text-white"></p>
+                <div class="space-y-4">
+                    <!-- Modifica Il Mio Profilo -->
+                    <form id="edit-profile-form" class="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-4 space-y-3">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Il tuo profilo</p>
+                        <div class="flex items-center gap-2">
+                            <input 
+                                type="text" 
+                                id="edit-profile-emoji" 
+                                maxlength="4"
+                                aria-label="Emoji del profilo"
+                                class="h-11 w-14 shrink-0 rounded-xl border border-[#262626] bg-[#141414] text-center text-2xl outline-none focus:border-[#ACFF00]"
+                            >
+                            <input 
+                                type="text" 
+                                id="edit-profile-name" 
+                                maxlength="20"
+                                required
+                                placeholder="Il tuo nome"
+                                class="h-11 flex-1 rounded-xl border border-[#262626] bg-[#141414] px-3 text-sm font-semibold text-white outline-none focus:border-[#ACFF00]"
+                            >
                         </div>
-                        <button id="btn-copy-room" class="rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-700">
-                            Copia
+                        <button type="submit" class="w-full rounded-xl bg-[#ACFF00] py-2.5 text-xs font-extrabold text-black transition hover:bg-[#99e600]">
+                            Salva profilo
+                        </button>
+                    </form>
+
+                    <!-- Emoji Gruppo / Stanza -->
+                    <form id="edit-group-form" class="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Stanza / Gruppo</p>
+                                <p id="settings-room-code" class="text-sm font-bold text-white"></p>
+                            </div>
+                            <button type="button" id="btn-copy-room" class="rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-700">
+                                Copia
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2 pt-1">
+                            <input 
+                                type="text" 
+                                id="edit-group-emoji" 
+                                maxlength="4"
+                                aria-label="Emoji del gruppo"
+                                class="h-11 w-14 shrink-0 rounded-xl border border-[#262626] bg-[#141414] text-center text-2xl outline-none focus:border-[#ACFF00]"
+                            >
+                            <button type="submit" class="h-11 flex-1 rounded-xl border border-[#262626] bg-[#141414] text-xs font-bold text-white transition hover:border-[#ACFF00]/60">
+                                Aggiorna emoji gruppo
+                            </button>
+                        </div>
+                    </form>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-switch-profile" class="w-full rounded-2xl border border-[#262626] bg-[#0a0a0a] py-3 text-xs font-bold text-white transition hover:bg-[#1f1f1f]">
+                            Cambia profilo
+                        </button>
+
+                        <button id="btn-leave-room" class="w-full rounded-2xl border border-red-500/30 bg-red-500/10 py-3 text-xs font-bold text-red-400 transition hover:bg-red-500/20">
+                            Esci dalla stanza
                         </button>
                     </div>
-
-                    <button id="btn-switch-profile" class="w-full rounded-2xl border border-[#262626] bg-[#0a0a0a] py-3.5 text-sm font-bold text-white transition hover:bg-[#1f1f1f]">
-                        Cambia profilo
-                    </button>
-
-                    <button id="btn-leave-room" class="w-full rounded-2xl border border-red-500/30 bg-red-500/10 py-3.5 text-sm font-bold text-red-400 transition hover:bg-red-500/20">
-                        Esci dalla stanza
-                    </button>
                 </div>
             </div>
         </div>
@@ -412,7 +468,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { 
-            getFirestore, collection, doc, addDoc, updateDoc, deleteDoc, 
+            getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, 
             onSnapshot, increment, serverTimestamp 
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -430,7 +486,7 @@
             document.getElementById('pwa-icon').href = iconUrl;
 
             const manifest = {
-                name: "Counter App",
+                name: "CounterApp",
                 short_name: "CounterApp",
                 description: "Traccia le attività di gruppo con i tuoi amici in tempo reale.",
                 start_url: window.location.href,
@@ -465,20 +521,21 @@
         let currentUser = null;
 
         // Stato applicazione
-        const EMOJIS = ['😎', '💩', '🔥', '🚀', '👑', '⚡', '🍻', '🍕', '🎯', '🐺', '💀', '🤖'];
+        const EMOJIS = ['😎', '💩', '🔥', '👑', '⚡', '🍻', '🍕', '🎯', '🐺', '💀', '🤖', '🏆'];
         let selectedEmoji = EMOJIS[0];
 
         let state = {
             roomCode: localStorage.getItem('cc_room_code') || null,
             profileId: localStorage.getItem('cc_profile_id') || null,
+            roomEmoji: localStorage.getItem('cc_room_emoji') || '👥',
             profiles: [],
             logs: [],
             unsubProfiles: null,
             unsubLogs: null,
+            unsubRoomMeta: null,
             activeTab: 'counter'
         };
 
-        // Helper UI Toast
         function showToast(message, type = 'success') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
@@ -498,7 +555,6 @@
             }, 2600);
         }
 
-        // Gestione Viste
         function showView(viewId) {
             ['view-room', 'view-profile', 'view-main'].forEach(id => {
                 const el = document.getElementById(id);
@@ -528,21 +584,42 @@
         function getLogsCollection(roomCode) {
             return collection(db, 'rooms', roomCode, 'logs');
         }
+        function getRoomMetaDoc(roomCode) {
+            return doc(db, 'rooms', roomCode, 'members', '_room_meta');
+        }
 
         function unsubscribeAll() {
             if (state.unsubProfiles) { state.unsubProfiles(); state.unsubProfiles = null; }
             if (state.unsubLogs) { state.unsubLogs(); state.unsubLogs = null; }
+            if (state.unsubRoomMeta) { state.unsubRoomMeta(); state.unsubRoomMeta = null; }
         }
 
         function subscribeToRoom(roomCode) {
             if (!currentUser || !db) return;
             unsubscribeAll();
 
-            // Ascolta profili
+            // Ascolta metadati stanza (emoji del gruppo) usando _room_meta per compatibilità con le Rules esistenti
+            state.unsubRoomMeta = onSnapshot(
+                getRoomMetaDoc(roomCode),
+                (docSnap) => {
+                    if (docSnap.exists() && docSnap.data().emoji) {
+                        state.roomEmoji = docSnap.data().emoji;
+                        localStorage.setItem('cc_room_emoji', state.roomEmoji);
+                    }
+                    updateRoomEmojiUI();
+                },
+                (err) => {
+                    console.warn("Meta stanza non disponibile:", err);
+                }
+            );
+
+            // Ascolta profili (esclude il documento _room_meta)
             state.unsubProfiles = onSnapshot(
                 getProfilesCollection(roomCode),
                 (snapshot) => {
-                    state.profiles = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+                    state.profiles = snapshot.docs
+                        .filter(d => d.id !== '_room_meta')
+                        .map(d => ({ id: d.id, ...d.data() }));
                     state.profiles.sort((a, b) => (b.count || 0) - (a.count || 0));
                     
                     renderProfilesList();
@@ -578,6 +655,17 @@
             );
         }
 
+        function updateRoomEmojiUI() {
+            const profileEmoji = document.getElementById('profile-room-emoji');
+            const headerEmoji = document.getElementById('header-room-emoji');
+            const editGroupInput = document.getElementById('edit-group-emoji');
+            if (profileEmoji) profileEmoji.textContent = state.roomEmoji || '👥';
+            if (headerEmoji) headerEmoji.textContent = state.roomEmoji || '👥';
+            if (editGroupInput && document.activeElement !== editGroupInput) {
+                editGroupInput.value = state.roomEmoji || '👥';
+            }
+        }
+
         // ==========================================
         // 4. AZIONI UTENTE & RENDER
         // ==========================================
@@ -596,6 +684,8 @@
                 }`;
                 btn.onclick = () => {
                     selectedEmoji = emoji;
+                    const customInput = document.getElementById('custom-profile-emoji');
+                    if (customInput) customInput.value = emoji;
                     renderEmojiPicker();
                 };
                 container.appendChild(btn);
@@ -606,6 +696,7 @@
             const container = document.getElementById('existing-profiles-container');
             const emptyMsg = document.getElementById('empty-profiles-msg');
             document.getElementById('profile-room-label').textContent = state.roomCode;
+            updateRoomEmojiUI();
 
             container.innerHTML = '';
             if (state.profiles.length === 0) {
@@ -651,6 +742,7 @@
             document.getElementById('header-rank-badge').textContent = `#${rank}`;
             document.getElementById('header-room').textContent = state.roomCode;
             document.getElementById('settings-room-code').textContent = state.roomCode;
+            updateRoomEmojiUI();
 
             document.getElementById('my-total-count').textContent = myProfile.count || 0;
             document.getElementById('my-rank-display').textContent = `#${rank}`;
@@ -840,22 +932,34 @@
             }
             state.roomCode = raw;
             state.profileId = null;
+            state.roomEmoji = '👥';
             localStorage.setItem('cc_room_code', raw);
             localStorage.removeItem('cc_profile_id');
             subscribeToRoom(raw);
             showView('view-profile');
         });
 
+        // Sincronizza input emoji personalizzata nella creazione profilo
+        document.getElementById('custom-profile-emoji').addEventListener('input', (e) => {
+            const val = e.target.value.trim();
+            if (val) {
+                selectedEmoji = val;
+                renderEmojiPicker();
+            }
+        });
+
         document.getElementById('create-profile-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const nameInput = document.getElementById('new-profile-name');
+            const customEmojiInput = document.getElementById('custom-profile-emoji');
             const name = nameInput.value.trim();
+            const finalEmoji = (customEmojiInput.value.trim() || selectedEmoji || '😎');
             if (!name || !currentUser || !state.roomCode) return;
 
             try {
                 const docRef = await addDoc(getProfilesCollection(state.roomCode), {
                     name,
-                    emoji: selectedEmoji,
+                    emoji: finalEmoji,
                     count: 0,
                     createdAt: serverTimestamp()
                 });
@@ -864,7 +968,7 @@
                 localStorage.setItem('cc_profile_id', docRef.id);
                 renderDashboard();
                 showView('view-main');
-                showToast(`Benvenuto nella gruppo, ${name}!`);
+                showToast(`Benvenuto nel gruppo, ${name}!`);
             } catch (err) {
                 console.error(err);
                 showToast("Errore creazione profilo", "error");
@@ -930,10 +1034,63 @@
             });
         });
 
+        // Modale Impostazioni
         const settingsModal = document.getElementById('settings-modal');
-        document.getElementById('btn-open-settings').addEventListener('click', () => settingsModal.classList.remove('hidden'));
+        document.getElementById('btn-open-settings').addEventListener('click', () => {
+            const myProfile = state.profiles.find(p => p.id === state.profileId);
+            if (myProfile) {
+                document.getElementById('edit-profile-name').value = myProfile.name || '';
+                document.getElementById('edit-profile-emoji').value = myProfile.emoji || '😎';
+            }
+            document.getElementById('edit-group-emoji').value = state.roomEmoji || '👥';
+            settingsModal.classList.remove('hidden');
+        });
         document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
         settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
+
+        // Salva modifiche profilo (Nome + qualsiasi Emoji)
+        document.getElementById('edit-profile-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !state.roomCode || !state.profileId) return;
+            const newName = document.getElementById('edit-profile-name').value.trim();
+            const newEmoji = document.getElementById('edit-profile-emoji').value.trim() || '😎';
+            if (!newName) return;
+
+            try {
+                const profileRef = doc(db, 'rooms', state.roomCode, 'members', state.profileId);
+                await updateDoc(profileRef, {
+                    name: newName,
+                    emoji: newEmoji
+                });
+                showToast("Profilo aggiornato!");
+                settingsModal.classList.add('hidden');
+            } catch (err) {
+                console.error(err);
+                showToast("Errore aggiornamento profilo", "error");
+            }
+        });
+
+        // Salva emoji gruppo (salvata in _room_meta dentro members per compatibilità con le Rules esistenti)
+        document.getElementById('edit-group-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!currentUser || !state.roomCode) return;
+            const newEmoji = document.getElementById('edit-group-emoji').value.trim() || '👥';
+
+            try {
+                await setDoc(getRoomMetaDoc(state.roomCode), {
+                    name: '_room_meta',
+                    count: 0,
+                    emoji: newEmoji
+                }, { merge: true });
+                state.roomEmoji = newEmoji;
+                localStorage.setItem('cc_room_emoji', newEmoji);
+                updateRoomEmojiUI();
+                showToast("Emoji del gruppo aggiornata!");
+            } catch (err) {
+                console.error(err);
+                showToast("Errore aggiornamento gruppo", "error");
+            }
+        });
 
         document.getElementById('btn-copy-room').addEventListener('click', () => {
             const temp = document.createElement('input');
@@ -957,10 +1114,12 @@
             unsubscribeAll();
             state.roomCode = null;
             state.profileId = null;
+            state.roomEmoji = '👥';
             state.profiles = [];
             state.logs = [];
             localStorage.removeItem('cc_room_code');
             localStorage.removeItem('cc_profile_id');
+            localStorage.removeItem('cc_room_emoji');
             document.getElementById('room-code-input').value = '';
             showView('view-room');
         }
