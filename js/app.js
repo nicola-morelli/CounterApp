@@ -434,7 +434,7 @@ function bindEvents() {
 }
 
 async function initApp() {
-    setupPWA();
+    //setupPWA();
     renderEmojiPicker();
     bindEvents();
 
