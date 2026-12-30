@@ -22,6 +22,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     
+    <!-- Chart.js per i grafici interattivi -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -44,101 +47,40 @@
         }
     </script>
 
-    <!-- Custom CSS per animazioni e dettagli premium -->
-    <style>
-        * {
-            -webkit-tap-highlight-color: transparent;
-            box-sizing: border-box;
-        }
-        
-        body {
-            background-color: #000000;
-            color: #ffffff;
-            font-family: 'Inter', system-ui, -apple-system, sans-serif;
-            overscroll-behavior-y: none;
-            min-height: 100dvh;
-        }
-
-        /* Pulsante +1 Glow & Ripple */
-        .btn-neon-glow {
-            box-shadow: 0 0 30px rgba(172, 255, 0, 0.25), inset 0 0 15px rgba(255, 255, 255, 0.3);
-            transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background-color 0.2s ease;
-        }
-        .btn-neon-glow:active {
-            transform: scale(0.92);
-            box-shadow: 0 0 45px rgba(172, 255, 0, 0.5), inset 0 0 20px rgba(255, 255, 255, 0.4);
-        }
-
-        @keyframes pulse-ring {
-            0% { transform: scale(0.95); opacity: 0.7; }
-            100% { transform: scale(1.35); opacity: 0; }
-        }
-        .animate-pulse-ring {
-            animation: pulse-ring 0.6s cubic-bezier(0.215, 0.61, 0.355, 1) forwards;
-        }
-
-        @keyframes pop-in {
-            0% { opacity: 0; transform: translateY(10px) scale(0.98); }
-            100% { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .animate-pop-in {
-            animation: pop-in 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        /* Custom Scrollbar minimalista */
-        ::-webkit-scrollbar {
-            width: 4px;
-            height: 4px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #0a0a0a;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #262626;
-            border-radius: 999px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #3f3f46;
-        }
-
-        /* Safe area padding per iPhone con notch */
-        .pb-safe {
-            padding-bottom: max(1rem, env(safe-area-inset-bottom));
-        }
-        .pt-safe {
-            padding-top: max(1rem, env(safe-area-inset-top));
-        }
-    </style>
+    <!-- Stili personalizzati -->
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="bg-black text-white antialiased selection:bg-[#ACFF00] selection:text-black">
 
     <!-- Container principale centrato mobile-first -->
-    <div id="app" class="relative mx-auto flex min-h-[100dvh] w-full max-w-md flex-col bg-[#0a0a0a] shadow-2xl sm:border-x sm:border-[#262626]">
+    <div id="app" class="bg-grid-subtle relative mx-auto flex min-h-[100dvh] w-full max-w-md flex-col bg-[#0a0a0a] shadow-2xl sm:border-x sm:border-[#262626] overflow-x-hidden">
 
         <!-- LOADING OVERLAY -->
         <div id="loading-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black transition-opacity duration-300">
-            <div class="h-10 w-10 animate-spin rounded-full border-2 border-[#262626] border-t-[#ACFF00]"></div>
+            <div class="relative flex h-12 w-12 items-center justify-center">
+                <div class="h-12 w-12 animate-spin rounded-full border-2 border-[#262626] border-t-[#ACFF00]"></div>
+                <span class="absolute text-[10px] font-black text-[#ACFF00]">+1</span>
+            </div>
             <p class="mt-4 text-xs font-medium tracking-wide text-zinc-500">Connessione a CounterApp...</p>
         </div>
 
-        <!-- VIEW 1: ACCESSO STANZA (REDESIGN PULITO & MINIMAL) -->
+        <!-- VIEW 1: ACCESSO STANZA -->
         <section id="view-room" class="hidden flex-1 flex-col justify-center px-6 py-10 pt-safe pb-safe">
             <div class="w-full">
-                <!-- Wordmark sobrio senza icone decorative -->
                 <div class="mb-10">
-                    <p class="mb-2 text-[11px] font-bold uppercase tracking-[0.2em] text-[#ACFF00]">
+                    <span class="mb-3 inline-flex items-center gap-2 rounded-full border border-[#ACFF00]/30 bg-[#ACFF00]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#ACFF00]">
+                        <span class="h-1.5 w-1.5 rounded-full bg-[#ACFF00] animate-pulse"></span>
                         Live Tracker
-                    </p>
-                    <h1 class="text-4xl font-black tracking-tight text-white">
+                    </span>
+                    <h1 class="text-5xl font-black tracking-tight text-white">
                         Counter<span class="text-[#ACFF00]">App</span>
                     </h1>
                     <p class="mt-3 text-sm leading-relaxed text-zinc-400">
-                        Tieni traccia dei tuoi progressi e dai un'occhiata a come se la stanno cavando i tuoi amici
+                        Tieni traccia dei tuoi progressi, scala la classifica e scopri le statistiche del tuo gruppo in tempo reale.
                     </p>
                 </div>
 
-                <!-- Card form compatta -->
-                <form id="room-form" class="rounded-3xl border border-[#262626] bg-[#141414] p-5 space-y-4">
+                <form id="room-form" class="glass-card rounded-3xl p-5 space-y-4 shadow-2xl">
                     <div>
                         <label for="room-code-input" class="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
                             Codice Stanza
@@ -150,12 +92,12 @@
                             autocomplete="off"
                             autocapitalize="none"
                             required
-                            class="w-full rounded-xl border border-[#262626] bg-[#0a0a0a] px-4 py-3.5 text-base font-semibold text-white placeholder-zinc-600 outline-none transition focus:border-[#ACFF00]"
+                            class="w-full rounded-xl border border-[#262626] bg-[#0a0a0a] px-4 py-3.5 text-base font-semibold text-white placeholder-zinc-600 outline-none transition focus:border-[#ACFF00] focus:ring-2 focus:ring-[#ACFF00]/20"
                         >
                     </div>
                     <button 
                         type="submit" 
-                        class="w-full rounded-xl bg-[#ACFF00] py-3.5 text-sm font-extrabold text-black transition hover:bg-[#99e600] active:scale-[0.98]"
+                        class="w-full rounded-xl bg-[#ACFF00] py-3.5 text-sm font-extrabold text-black transition hover:bg-[#99e600] active:scale-[0.98] shadow-[0_0_25px_rgba(172,255,0,0.2)]"
                     >
                         Entra nella stanza
                     </button>
@@ -182,18 +124,13 @@
                 </button>
             </div>
 
-            <!-- Lista profili esistenti -->
-            <div id="existing-profiles-container" class="mb-6 space-y-2.5 overflow-y-auto max-h-[38vh] pr-1">
-                <!-- Popolato via JS -->
-            </div>
+            <div id="existing-profiles-container" class="mb-6 space-y-2.5 overflow-y-auto max-h-[38vh] pr-1"></div>
 
-            <!-- Stato vuoto se nessun profilo -->
             <div id="empty-profiles-msg" class="hidden mb-6 rounded-2xl border border-dashed border-[#262626] bg-[#141414]/50 p-6 text-center">
                 <p class="text-sm text-zinc-400">Nessun partecipante in questa stanza.<br>Crea il primo profilo qui sotto!</p>
             </div>
 
-            <!-- Crea nuovo profilo -->
-            <div class="mt-auto rounded-3xl border border-[#262626] bg-[#141414] p-5">
+            <div class="mt-auto glass-card rounded-3xl p-5">
                 <h3 class="mb-4 text-sm font-bold uppercase tracking-wider text-zinc-400">Crea nuovo profilo</h3>
                 <form id="create-profile-form" class="space-y-4">
                     <div>
@@ -220,9 +157,7 @@
                             >
                             <p class="text-[11px] text-zinc-500 leading-tight">Tocca un'emoji rapida qui sotto oppure incollane/scrivine una dalla tastiera.</p>
                         </div>
-                        <div id="emoji-picker" class="grid grid-cols-6 gap-2">
-                            <!-- Popolato via JS -->
-                        </div>
+                        <div id="emoji-picker" class="grid grid-cols-6 gap-2"></div>
                     </div>
                     <button 
                         type="submit" 
@@ -236,51 +171,73 @@
 
         <!-- VIEW 3: DASHBOARD PRINCIPALE -->
         <div id="view-main" class="hidden flex-1 flex-col pb-24">
-            <!-- Header fisso -->
-            <header class="sticky top-0 z-20 flex items-center justify-between border-b border-[#262626] bg-[#0a0a0a]/90 px-5 py-3.5 backdrop-blur-md pt-safe">
-                <div class="flex items-center gap-3">
-                    <div id="header-avatar" class="flex h-10 w-10 items-center justify-center rounded-full border border-[#262626] bg-[#141414] text-xl">
-                        😎
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-1.5">
-                            <span id="header-name" class="text-sm font-bold text-white leading-none">Utente</span>
-                            <span id="header-rank-badge" class="rounded bg-[#ACFF00]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#ACFF00]">#1</span>
+            <header class="sticky top-0 z-20 flex items-center justify-between border-b border-[#262626] bg-[#0a0a0a]/85 px-5 py-3.5 backdrop-blur-md pt-safe">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="relative shrink-0">
+                        <div id="header-avatar" class="flex h-10 w-10 items-center justify-center rounded-full border border-[#262626] bg-[#141414] text-xl">
+                            😎
                         </div>
-                        <p class="mt-0.5 text-[11px] font-medium text-zinc-500 flex items-center gap-1">
+                        <span id="header-streak-dot" class="hidden absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-black text-[10px]">🔥</span>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-1.5">
+                            <span id="header-name" class="text-sm font-bold text-white leading-none truncate">Utente</span>
+                            <span id="header-rank-badge" class="rounded bg-[#ACFF00]/15 px-1.5 py-0.5 text-[10px] font-bold text-[#ACFF00] shrink-0">#1</span>
+                            <span id="header-admin-badge" class="hidden rounded bg-amber-400/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-300 shrink-0">👑 Admin</span>
+                        </div>
+                        <p class="mt-0.5 text-[11px] font-medium text-zinc-500 flex items-center gap-1 truncate">
                             <span id="header-room-emoji" class="text-xs leading-none">👥</span>
-                            <span id="header-room" class="text-zinc-300"></span>
+                            <span id="header-room" class="text-zinc-300 truncate"></span>
                         </p>
                     </div>
                 </div>
-                <button id="btn-open-settings" aria-label="Impostazioni" class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#262626] bg-[#141414] text-zinc-300 transition hover:text-white active:scale-95">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="btn-open-wrapped" title="Recap Wrapped" aria-label="Recap Wrapped" class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#262626] bg-[#141414] text-[#ACFF00] transition hover:border-[#ACFF00]/60 active:scale-95 text-sm">
+                        ✨
+                    </button>
+                    <button id="btn-open-settings" aria-label="Impostazioni" class="flex h-10 w-10 items-center justify-center rounded-xl border border-[#262626] bg-[#141414] text-zinc-300 transition hover:text-white active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    </button>
+                </div>
             </header>
 
             <!-- TAB 1: COUNTER PERSONALE -->
-            <main id="tab-counter" class="flex-1 flex flex-col px-5 pt-6 animate-pop-in">
-                <!-- Card Statistiche Personali -->
-                <div class="grid grid-cols-2 gap-3 mb-8">
-                    <div class="rounded-2xl border border-[#262626] bg-[#141414] p-4">
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Il tuo totale</p>
-                        <p id="my-total-count" class="mt-1 text-4xl font-black tracking-tight text-white tabular-nums">0</p>
+            <main id="tab-counter" class="flex-1 flex flex-col px-5 pt-4 animate-pop-in">
+                <div id="goal-card" class="hidden glass-card rounded-2xl p-3.5 mb-3.5">
+                    <div class="flex items-center justify-between text-[11px] mb-1.5">
+                        <span id="goal-label" class="font-bold text-zinc-300 truncate">🎯 Obiettivo gruppo</span>
+                        <span id="goal-progress-text" class="font-black text-[#ACFF00] tabular-nums shrink-0 ml-2">0 / 100</span>
                     </div>
-                    <div class="rounded-2xl border border-[#262626] bg-[#141414] p-4 flex flex-col justify-between">
-                        <p class="text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Posizione</p>
-                        <div class="flex items-baseline gap-1.5">
-                            <p id="my-rank-display" class="text-4xl font-black tracking-tight text-[#ACFF00] tabular-nums">-</p>
-                            <span id="my-rank-total" class="text-sm font-medium text-zinc-500">/ 0</span>
-                        </div>
+                    <div class="h-2 w-full overflow-hidden rounded-full bg-[#262626]">
+                        <div id="goal-progress-bar" class="h-full rounded-full bg-[#ACFF00] transition-all duration-500" style="width: 0%"></div>
                     </div>
                 </div>
 
-                <!-- Grande Pulsante +1 -->
-                <div class="flex flex-1 flex-col items-center justify-center my-4">
-                    <div class="relative flex items-center justify-center">
-                        <!-- Anello animato al click -->
+                <div class="grid grid-cols-3 gap-2.5 mb-4">
+                    <div class="glass-card rounded-2xl p-3.5">
+                        <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Totale</p>
+                        <p id="my-total-count" class="mt-1 text-3xl font-black tracking-tight text-white tabular-nums">0</p>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3.5">
+                        <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Posizione</p>
+                        <div class="flex items-baseline gap-1">
+                            <p id="my-rank-display" class="mt-1 text-3xl font-black tracking-tight text-[#ACFF00] tabular-nums">-</p>
+                            <span id="my-rank-total" class="text-xs font-medium text-zinc-500">/0</span>
+                        </div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3.5">
+                        <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Streak</p>
+                        <p id="my-streak-display" class="mt-1 text-3xl font-black tracking-tight text-amber-400 tabular-nums">0<span class="text-sm ml-0.5">🔥</span></p>
+                    </div>
+                </div>
+
+                <div id="challenge-banner" class="mb-4 rounded-2xl border border-[#262626] bg-[#141414]/70 px-4 py-2.5 text-center text-xs font-medium text-zinc-300">
+                    Caricamento sfida...
+                </div>
+
+                <div class="flex flex-1 flex-col items-center justify-center my-2">
+                    <div id="btn-fx-container" class="relative flex items-center justify-center">
                         <div id="pulse-ring" class="pointer-events-none absolute h-52 w-52 rounded-full bg-[#ACFF00] opacity-0"></div>
-                        
                         <button 
                             id="btn-increment" 
                             class="btn-neon-glow relative z-10 flex h-52 w-52 flex-col items-center justify-center rounded-full bg-[#ACFF00] text-black select-none cursor-pointer"
@@ -290,8 +247,15 @@
                         </button>
                     </div>
 
-                    <!-- Nota opzionale -->
-                    <div class="mt-8 w-full">
+                    <div class="mt-7 flex w-full gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <button type="button" class="quick-note-chip shrink-0 rounded-full border border-[#262626] bg-[#141414] px-3 py-1.5 text-[11px] font-semibold text-zinc-300 transition hover:border-[#ACFF00]/60 hover:text-[#ACFF00]">🔥 Carico</button>
+                        <button type="button" class="quick-note-chip shrink-0 rounded-full border border-[#262626] bg-[#141414] px-3 py-1.5 text-[11px] font-semibold text-zinc-300 transition hover:border-[#ACFF00]/60 hover:text-[#ACFF00]">⚡ Easy</button>
+                        <button type="button" class="quick-note-chip shrink-0 rounded-full border border-[#262626] bg-[#141414] px-3 py-1.5 text-[11px] font-semibold text-zinc-300 transition hover:border-[#ACFF00]/60 hover:text-[#ACFF00]">🍻 In compagnia</button>
+                        <button type="button" class="quick-note-chip shrink-0 rounded-full border border-[#262626] bg-[#141414] px-3 py-1.5 text-[11px] font-semibold text-zinc-300 transition hover:border-[#ACFF00]/60 hover:text-[#ACFF00]">😅 Per un pelo</button>
+                        <button type="button" class="quick-note-chip shrink-0 rounded-full border border-[#262626] bg-[#141414] px-3 py-1.5 text-[11px] font-semibold text-zinc-300 transition hover:border-[#ACFF00]/60 hover:text-[#ACFF00]">👑 Record</button>
+                    </div>
+
+                    <div class="mt-2 w-full">
                         <input 
                             type="text" 
                             id="increment-note-input" 
@@ -301,7 +265,6 @@
                         >
                     </div>
 
-                    <!-- Undo discreto & Ultima attività -->
                     <div class="mt-4 flex w-full items-center justify-between px-1">
                         <p id="last-activity-text" class="text-xs text-zinc-500 truncate pr-2">
                             Nessuna attività registrata
@@ -320,7 +283,7 @@
 
             <!-- TAB 2: CLASSIFICA LIVE -->
             <main id="tab-leaderboard" class="hidden flex-1 flex-col px-5 pt-6 animate-pop-in">
-                <div class="mb-5 flex items-end justify-between">
+                <div class="mb-4 flex items-end justify-between">
                     <div>
                         <h2 class="text-2xl font-extrabold tracking-tight">Classifica Live</h2>
                         <p class="text-xs text-zinc-500 mt-0.5">Aggiornata in tempo reale</p>
@@ -330,43 +293,117 @@
                     </span>
                 </div>
 
-                <div id="leaderboard-list" class="space-y-3">
-                    <!-- Popolato via JS -->
+                <div class="period-filter-bar mb-4 grid grid-cols-3 gap-1.5 rounded-xl border border-[#262626] bg-[#141414] p-1">
+                    <button type="button" data-period="all" class="period-btn rounded-lg py-1.5 text-xs font-bold transition bg-[#ACFF00] text-black">Tutto</button>
+                    <button type="button" data-period="year" class="period-btn rounded-lg py-1.5 text-xs font-bold transition text-zinc-400 hover:text-white">Anno</button>
+                    <button type="button" data-period="month" class="period-btn rounded-lg py-1.5 text-xs font-bold transition text-zinc-400 hover:text-white">Mese</button>
                 </div>
+
+                <div id="podium-container" class="hidden mb-6 grid grid-cols-3 items-end gap-2 pt-4"></div>
+                <div id="leaderboard-list" class="space-y-2.5"></div>
             </main>
 
-            <!-- TAB 3: CRONOLOGIA & STATISTICHE -->
+            <!-- TAB 3: GRAFICI & LOG -->
             <main id="tab-history" class="hidden flex-1 flex-col px-5 pt-6 animate-pop-in">
-                <h2 class="text-2xl font-extrabold tracking-tight mb-4">Statistiche & Log</h2>
+                <div class="mb-4 flex items-center justify-between">
+                    <h2 class="text-2xl font-extrabold tracking-tight">Grafici & Log</h2>
+                    <div class="flex items-center gap-1.5">
+                        <button id="btn-open-wrapped-2" class="rounded-xl border border-[#ACFF00]/40 bg-[#ACFF00]/10 px-2.5 py-1.5 text-[11px] font-bold text-[#ACFF00] transition hover:bg-[#ACFF00]/20">
+                            ✨ Wrapped
+                        </button>
+                        <button id="btn-export-csv" class="rounded-xl border border-[#262626] bg-[#141414] px-2.5 py-1.5 text-[11px] font-bold text-zinc-300 transition hover:border-[#ACFF00]/60 hover:text-[#ACFF00]">
+                            ↓ CSV
+                        </button>
+                    </div>
+                </div>
 
-                <!-- Statistiche Riassuntive Annuali -->
-                <div class="grid grid-cols-3 gap-2.5 mb-6">
-                    <div class="rounded-2xl border border-[#262626] bg-[#141414] p-3 text-center">
+                <div class="period-filter-bar mb-4 grid grid-cols-3 gap-1.5 rounded-xl border border-[#262626] bg-[#141414] p-1">
+                    <button type="button" data-period="all" class="period-btn rounded-lg py-1.5 text-xs font-bold transition bg-[#ACFF00] text-black">Tutto</button>
+                    <button type="button" data-period="year" class="period-btn rounded-lg py-1.5 text-xs font-bold transition text-zinc-400 hover:text-white">Anno</button>
+                    <button type="button" data-period="month" class="period-btn rounded-lg py-1.5 text-xs font-bold transition text-zinc-400 hover:text-white">Mese</button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5 mb-5">
+                    <div class="glass-card rounded-2xl p-3 text-center">
                         <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Totale Gruppo</p>
                         <p id="stat-group-total" class="mt-1 text-2xl font-black text-[#ACFF00] tabular-nums">0</p>
                     </div>
-                    <div class="rounded-2xl border border-[#262626] bg-[#141414] p-3 text-center">
+                    <div class="glass-card rounded-2xl p-3 text-center">
                         <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Giorni Attivi</p>
                         <p id="stat-active-days" class="mt-1 text-2xl font-black text-white tabular-nums">0</p>
                     </div>
-                    <div class="rounded-2xl border border-[#262626] bg-[#141414] p-3 text-center">
-                        <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Leader Mese</p>
+                    <div class="glass-card rounded-2xl p-3 text-center">
+                        <p class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">Leader</p>
                         <p id="stat-month-leader" class="mt-1 text-sm font-bold text-white truncate leading-7">-</p>
                     </div>
                 </div>
 
-                <div class="mb-3 flex items-center justify-between">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500">Attività recenti</h3>
+                <div class="glass-card rounded-2xl p-4 mb-4">
+                    <div class="mb-3 flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Andamento 7 giorni</h3>
+                        <span class="rounded bg-[#ACFF00]/10 px-2 py-0.5 text-[10px] font-bold text-[#ACFF00]">Gruppo</span>
+                    </div>
+                    <div class="relative h-44 w-full">
+                        <canvas id="chart-weekly"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 mb-4">
+                    <div class="mb-3 flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Fascia oraria preferita</h3>
+                        <span id="peak-hour-label" class="text-[10px] font-bold text-[#ACFF00]">-</span>
+                    </div>
+                    <div class="relative h-36 w-full">
+                        <canvas id="chart-timeofday"></canvas>
+                    </div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 mb-4">
+                    <div class="mb-3 flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Heatmap <span id="heatmap-month-name">Mese</span></h3>
+                        <div class="flex items-center gap-1 text-[9px] text-zinc-500">
+                            <span>Meno</span>
+                            <span class="h-2.5 w-2.5 rounded-sm bg-[#1f1f1f]"></span>
+                            <span class="h-2.5 w-2.5 rounded-sm bg-[#ACFF00]/30"></span>
+                            <span class="h-2.5 w-2.5 rounded-sm bg-[#ACFF00]/65"></span>
+                            <span class="h-2.5 w-2.5 rounded-sm bg-[#ACFF00]"></span>
+                            <span>Più</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1 mb-1 text-center text-[9px] font-bold text-zinc-600">
+                        <span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span>
+                    </div>
+                    <div id="heatmap-grid" class="heatmap-grid"></div>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 mb-5">
+                    <div class="mb-3 flex items-center justify-between">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-400">Quote del gruppo</h3>
+                        <span class="text-[10px] font-medium text-zinc-500">Periodo selezionato</span>
+                    </div>
+                    <div class="relative h-44 w-full flex items-center justify-center">
+                        <canvas id="chart-distribution"></canvas>
+                    </div>
+                </div>
+
+                <div id="activity-log-header" class="mb-3 flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-500">Attività recenti & Reazioni</h3>
                     <span class="text-[11px] text-zinc-600">Puoi eliminare solo le tue</span>
                 </div>
 
-                <div id="activity-log-list" class="space-y-2.5">
-                    <!-- Popolato via JS -->
-                </div>
+                <div id="activity-log-list" class="space-y-2.5 pb-2"></div>
+
+                <button 
+                    id="btn-toggle-logs" 
+                    type="button" 
+                    class="hidden mb-6 w-full rounded-xl border border-[#262626] bg-[#141414] py-2.5 text-xs font-bold text-zinc-300 transition hover:border-[#ACFF00]/60 hover:text-[#ACFF00] active:scale-[0.98]"
+                >
+                    Mostra tutti
+                </button>
             </main>
 
             <!-- Bottom Navigation Bar -->
-            <nav class="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-[#262626] bg-[#0a0a0a]/95 px-6 pt-2 pb-safe backdrop-blur-lg">
+            <nav class="fixed bottom-0 left-1/2 z-30 w-full max-w-md -translate-x-1/2 border-t border-[#262626] bg-[#0a0a0a]/90 px-6 pt-2 pb-safe backdrop-blur-lg">
                 <div class="grid grid-cols-3 gap-2">
                     <button data-tab="counter" class="nav-btn flex flex-col items-center justify-center rounded-xl py-2 text-[#ACFF00] transition">
                         <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
@@ -377,14 +414,29 @@
                         <span class="mt-1 text-[10px] font-bold">Classifica</span>
                     </button>
                     <button data-tab="history" class="nav-btn flex flex-col items-center justify-center rounded-xl py-2 text-zinc-500 transition hover:text-zinc-300">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
-                        <span class="mt-1 text-[10px] font-bold">Log & Stat</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                        <span class="mt-1 text-[10px] font-bold">Grafici & Log</span>
                     </button>
                 </div>
             </nav>
         </div>
 
-        <!-- MODAL IMPOSTAZIONI (CON MODIFICA PROFILO & EMOJI GRUPPO) -->
+        <!-- MODAL RECAP WRAPPED -->
+        <div id="wrapped-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-md p-4">
+            <div class="relative w-full max-w-sm overflow-hidden rounded-3xl border border-[#ACFF00]/40 bg-gradient-to-b from-[#141f00] via-[#0d0d0d] to-black p-6 shadow-[0_0_60px_rgba(172,255,0,0.18)] animate-pop-in">
+                <button id="btn-close-wrapped" aria-label="Chiudi Wrapped" class="absolute top-4 right-4 rounded-full bg-white/10 p-2 text-zinc-300 hover:text-white">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+                <p class="text-[10px] font-bold uppercase tracking-[0.25em] text-[#ACFF00] mb-1">CounterApp Wrapped</p>
+                <h3 id="wrapped-title" class="text-3xl font-black tracking-tight text-white mb-5">Il vostro anno</h3>
+                <div class="space-y-3" id="wrapped-stats-content"></div>
+                <button id="btn-share-wrapped" class="mt-6 w-full rounded-xl bg-[#ACFF00] py-3.5 text-sm font-extrabold text-black transition hover:bg-[#99e600] active:scale-[0.98]">
+                    Copia riepilogo per il gruppo
+                </button>
+            </div>
+        </div>
+
+        <!-- MODAL IMPOSTAZIONI -->
         <div id="settings-modal" class="hidden fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-4">
             <div class="w-full max-w-sm rounded-3xl border border-[#262626] bg-[#141414] p-5 max-h-[90dvh] overflow-y-auto animate-pop-in">
                 <div class="flex items-center justify-between mb-4">
@@ -395,64 +447,55 @@
                 </div>
                 
                 <div class="space-y-4">
-                    <!-- Modifica Il Mio Profilo -->
                     <form id="edit-profile-form" class="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-4 space-y-3">
                         <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Il tuo profilo</p>
                         <div class="flex items-center gap-2">
-                            <input 
-                                type="text" 
-                                id="edit-profile-emoji" 
-                                maxlength="4"
-                                aria-label="Emoji del profilo"
-                                class="h-11 w-14 shrink-0 rounded-xl border border-[#262626] bg-[#141414] text-center text-2xl outline-none focus:border-[#ACFF00]"
-                            >
-                            <input 
-                                type="text" 
-                                id="edit-profile-name" 
-                                maxlength="20"
-                                required
-                                placeholder="Il tuo nome"
-                                class="h-11 flex-1 rounded-xl border border-[#262626] bg-[#141414] px-3 text-sm font-semibold text-white outline-none focus:border-[#ACFF00]"
-                            >
+                            <input type="text" id="edit-profile-emoji" maxlength="4" aria-label="Emoji del profilo" class="h-11 w-14 shrink-0 rounded-xl border border-[#262626] bg-[#141414] text-center text-2xl outline-none focus:border-[#ACFF00]">
+                            <input type="text" id="edit-profile-name" maxlength="20" required placeholder="Il tuo nome" class="h-11 flex-1 rounded-xl border border-[#262626] bg-[#141414] px-3 text-sm font-semibold text-white outline-none focus:border-[#ACFF00]">
                         </div>
-                        <button type="submit" class="w-full rounded-xl bg-[#ACFF00] py-2.5 text-xs font-extrabold text-black transition hover:bg-[#99e600]">
-                            Salva profilo
-                        </button>
+                        <button type="submit" class="w-full rounded-xl bg-[#ACFF00] py-2.5 text-xs font-extrabold text-black transition hover:bg-[#99e600]">Salva profilo</button>
                     </form>
 
-                    <!-- Emoji Gruppo / Stanza -->
                     <form id="edit-group-form" class="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-4 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div>
+                        <div class="flex items-center justify-between gap-2">
+                            <div class="min-w-0">
                                 <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Stanza / Gruppo</p>
-                                <p id="settings-room-code" class="text-sm font-bold text-white"></p>
+                                <p id="settings-room-code" class="text-sm font-bold text-white truncate"></p>
                             </div>
-                            <button type="button" id="btn-copy-room" class="rounded-lg bg-[#262626] px-3 py-1.5 text-xs font-semibold text-white hover:bg-zinc-700">
-                                Copia
-                            </button>
+                            <div class="flex gap-1.5 shrink-0">
+                                <button type="button" id="btn-copy-invite" class="rounded-lg bg-[#ACFF00]/15 border border-[#ACFF00]/40 px-2.5 py-1.5 text-[11px] font-bold text-[#ACFF00] hover:bg-[#ACFF00]/25">Link invito</button>
+                                <button type="button" id="btn-copy-room" class="rounded-lg bg-[#262626] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-zinc-700">Codice</button>
+                            </div>
                         </div>
                         <div class="flex items-center gap-2 pt-1">
-                            <input 
-                                type="text" 
-                                id="edit-group-emoji" 
-                                maxlength="4"
-                                aria-label="Emoji del gruppo"
-                                class="h-11 w-14 shrink-0 rounded-xl border border-[#262626] bg-[#141414] text-center text-2xl outline-none focus:border-[#ACFF00]"
-                            >
-                            <button type="submit" class="h-11 flex-1 rounded-xl border border-[#262626] bg-[#141414] text-xs font-bold text-white transition hover:border-[#ACFF00]/60">
-                                Aggiorna emoji gruppo
-                            </button>
+                            <input type="text" id="edit-group-emoji" maxlength="4" aria-label="Emoji del gruppo" class="h-11 w-14 shrink-0 rounded-xl border border-[#262626] bg-[#141414] text-center text-2xl outline-none focus:border-[#ACFF00]">
+                            <button type="submit" class="h-11 flex-1 rounded-xl border border-[#262626] bg-[#141414] text-xs font-bold text-white transition hover:border-[#ACFF00]/60">Aggiorna emoji gruppo</button>
                         </div>
                     </form>
 
-                    <div class="grid grid-cols-2 gap-2">
-                        <button id="btn-switch-profile" class="w-full rounded-2xl border border-[#262626] bg-[#0a0a0a] py-3 text-xs font-bold text-white transition hover:bg-[#1f1f1f]">
-                            Cambia profilo
-                        </button>
+                    <form id="edit-goal-form" class="rounded-2xl border border-[#262626] bg-[#0a0a0a] p-4 space-y-3">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-500">Obiettivo del gruppo</p>
+                        <div class="space-y-2">
+                            <input type="text" id="edit-goal-label" maxlength="40" placeholder="es. Obiettivo fine anno" class="w-full rounded-xl border border-[#262626] bg-[#141414] px-3 py-2.5 text-xs font-semibold text-white outline-none focus:border-[#ACFF00]">
+                            <div class="flex gap-2">
+                                <input type="number" id="edit-goal-target" min="0" max="99999" placeholder="Target (es. 500)" class="flex-1 rounded-xl border border-[#262626] bg-[#141414] px-3 py-2.5 text-xs font-semibold text-white outline-none focus:border-[#ACFF00]">
+                                <button type="submit" class="rounded-xl bg-[#262626] px-4 text-xs font-bold text-white hover:bg-zinc-700">Salva</button>
+                            </div>
+                        </div>
+                    </form>
 
-                        <button id="btn-leave-room" class="w-full rounded-2xl border border-red-500/30 bg-red-500/10 py-3 text-xs font-bold text-red-400 transition hover:bg-red-500/20">
-                            Esci dalla stanza
-                        </button>
+                    <div id="admin-section" class="rounded-2xl border border-amber-400/30 bg-[#0a0a0a] p-4 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">👑 Gestione Admin</p>
+                            <span id="admin-status-text" class="text-[10px] font-semibold text-zinc-400">-</span>
+                        </div>
+                        <button type="button" id="btn-claim-admin" class="hidden w-full rounded-xl border border-amber-400/40 bg-amber-400/15 py-2.5 text-xs font-bold text-amber-300 hover:bg-amber-400/25">Diventa Admin di questa stanza</button>
+                        <div id="admin-members-list" class="hidden space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="btn-switch-profile" class="w-full rounded-2xl border border-[#262626] bg-[#0a0a0a] py-3 text-xs font-bold text-white transition hover:bg-[#1f1f1f]">Cambia profilo</button>
+                        <button id="btn-leave-room" class="w-full rounded-2xl border border-red-500/30 bg-red-500/10 py-3 text-xs font-bold text-red-400 transition hover:bg-red-500/20">Esci dalla stanza</button>
                     </div>
                 </div>
             </div>
@@ -463,709 +506,7 @@
 
     </div>
 
-    <!-- FIREBASE & APPLICATION LOGIC -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { 
-            getFirestore, collection, doc, addDoc, setDoc, updateDoc, deleteDoc, 
-            onSnapshot, increment, serverTimestamp 
-        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-        // ==========================================
-        // 1. CONFIGURAZIONE PWA DINAMICA (Manifest & Icon)
-        // ==========================================
-        function setupPWA() {
-            const svgIcon = `
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-                    <rect width="512" height="512" rx="120" fill="#000000"/>
-                    <circle cx="256" cy="256" r="170" fill="#ACFF00"/>
-                    <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Inter, sans-serif" font-weight="900" font-size="190" fill="#000000">+1</text>
-                </svg>`;
-            const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgIcon);
-            document.getElementById('pwa-icon').href = iconUrl;
-
-            const manifest = {
-                name: "CounterApp",
-                short_name: "CounterApp",
-                description: "Traccia le attività di gruppo con i tuoi amici in tempo reale.",
-                start_url: window.location.href,
-                display: "standalone",
-                background_color: "#000000",
-                theme_color: "#000000",
-                orientation: "portrait",
-                icons: [
-                    { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-                    { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-                ]
-            };
-            const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-            document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
-        }
-        setupPWA();
-
-        // ==========================================
-        // 2. INIZIALIZZAZIONE FIREBASE & STATO
-        // ==========================================
-        const firebaseConfig = {
-            apiKey: "AIzaSyBWGSc-M_bGFEGU1ISkJCspm5H5Z4he3Dc",
-            authDomain: "counter-app-8afc6.firebaseapp.com",
-            projectId: "counter-app-8afc6",
-            storageBucket: "counter-app-8afc6.firebasestorage.app",
-            messagingSenderId: "870883059643",
-            appId: "1:870883059643:web:79d8f247d7e40a7cbec69e"
-        };
-
-        let db = null;
-        let auth = null;
-        let currentUser = null;
-
-        // Stato applicazione
-        const EMOJIS = ['😎', '💩', '🔥', '👑', '⚡', '🍻', '🍕', '🎯', '🐺', '💀', '🤖', '🏆'];
-        let selectedEmoji = EMOJIS[0];
-
-        let state = {
-            roomCode: localStorage.getItem('cc_room_code') || null,
-            profileId: localStorage.getItem('cc_profile_id') || null,
-            roomEmoji: localStorage.getItem('cc_room_emoji') || '👥',
-            profiles: [],
-            logs: [],
-            unsubProfiles: null,
-            unsubLogs: null,
-            unsubRoomMeta: null,
-            activeTab: 'counter'
-        };
-
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colors = type === 'error' 
-                ? 'bg-red-950/90 border-red-500/40 text-red-200' 
-                : 'bg-[#141414]/95 border-[#ACFF00]/40 text-white';
-            
-            toast.className = `animate-pop-in flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold shadow-xl backdrop-blur-md ${colors}`;
-            toast.innerHTML = `<span>${type === 'error' ? '⚠️' : '✓'}</span><span>${message}</span>`;
-            container.appendChild(toast);
-
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                toast.style.transform = 'translateY(-10px)';
-                toast.style.transition = 'all 0.25s ease';
-                setTimeout(() => toast.remove(), 250);
-            }, 2600);
-        }
-
-        function showView(viewId) {
-            ['view-room', 'view-profile', 'view-main'].forEach(id => {
-                const el = document.getElementById(id);
-                if (id === viewId) {
-                    el.classList.remove('hidden');
-                    el.classList.add('flex');
-                } else {
-                    el.classList.add('hidden');
-                    el.classList.remove('flex');
-                }
-            });
-        }
-
-        function hideLoading() {
-            const loader = document.getElementById('loading-screen');
-            loader.style.opacity = '0';
-            setTimeout(() => loader.classList.add('hidden'), 300);
-        }
-
-        // ==========================================
-        // 3. SINCRONIZZAZIONE FIRESTORE (In tempo reale)
-        // Percorso pulito e allineato alle Rules: rooms/{roomId}/members e rooms/{roomId}/logs
-        // ==========================================
-        function getProfilesCollection(roomCode) {
-            return collection(db, 'rooms', roomCode, 'members');
-        }
-        function getLogsCollection(roomCode) {
-            return collection(db, 'rooms', roomCode, 'logs');
-        }
-        function getRoomMetaDoc(roomCode) {
-            return doc(db, 'rooms', roomCode, 'members', '_room_meta');
-        }
-
-        function unsubscribeAll() {
-            if (state.unsubProfiles) { state.unsubProfiles(); state.unsubProfiles = null; }
-            if (state.unsubLogs) { state.unsubLogs(); state.unsubLogs = null; }
-            if (state.unsubRoomMeta) { state.unsubRoomMeta(); state.unsubRoomMeta = null; }
-        }
-
-        function subscribeToRoom(roomCode) {
-            if (!currentUser || !db) return;
-            unsubscribeAll();
-
-            // Ascolta metadati stanza (emoji del gruppo) usando _room_meta per compatibilità con le Rules esistenti
-            state.unsubRoomMeta = onSnapshot(
-                getRoomMetaDoc(roomCode),
-                (docSnap) => {
-                    if (docSnap.exists() && docSnap.data().emoji) {
-                        state.roomEmoji = docSnap.data().emoji;
-                        localStorage.setItem('cc_room_emoji', state.roomEmoji);
-                    }
-                    updateRoomEmojiUI();
-                },
-                (err) => {
-                    console.warn("Meta stanza non disponibile:", err);
-                }
-            );
-
-            // Ascolta profili (esclude il documento _room_meta)
-            state.unsubProfiles = onSnapshot(
-                getProfilesCollection(roomCode),
-                (snapshot) => {
-                    state.profiles = snapshot.docs
-                        .filter(d => d.id !== '_room_meta')
-                        .map(d => ({ id: d.id, ...d.data() }));
-                    state.profiles.sort((a, b) => (b.count || 0) - (a.count || 0));
-                    
-                    renderProfilesList();
-                    if (state.profileId) {
-                        const myProfile = state.profiles.find(p => p.id === state.profileId);
-                        if (myProfile) {
-                            renderDashboard();
-                        } else {
-                            state.profileId = null;
-                            localStorage.removeItem('cc_profile_id');
-                            showView('view-profile');
-                        }
-                    }
-                },
-                (err) => {
-                    console.error("Errore lettura profili:", err);
-                    showToast("Errore di sincronizzazione profili", "error");
-                }
-            );
-
-            // Ascolta log attività
-            state.unsubLogs = onSnapshot(
-                getLogsCollection(roomCode),
-                (snapshot) => {
-                    state.logs = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-                    state.logs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-                    renderHistoryAndStats();
-                    renderDashboardLastActivity();
-                },
-                (err) => {
-                    console.error("Errore lettura log:", err);
-                }
-            );
-        }
-
-        function updateRoomEmojiUI() {
-            const profileEmoji = document.getElementById('profile-room-emoji');
-            const headerEmoji = document.getElementById('header-room-emoji');
-            const editGroupInput = document.getElementById('edit-group-emoji');
-            if (profileEmoji) profileEmoji.textContent = state.roomEmoji || '👥';
-            if (headerEmoji) headerEmoji.textContent = state.roomEmoji || '👥';
-            if (editGroupInput && document.activeElement !== editGroupInput) {
-                editGroupInput.value = state.roomEmoji || '👥';
-            }
-        }
-
-        // ==========================================
-        // 4. AZIONI UTENTE & RENDER
-        // ==========================================
-        function renderEmojiPicker() {
-            const container = document.getElementById('emoji-picker');
-            container.innerHTML = '';
-            EMOJIS.forEach(emoji => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.textContent = emoji;
-                const isSelected = emoji === selectedEmoji;
-                btn.className = `flex h-11 items-center justify-center rounded-xl border text-xl transition ${
-                    isSelected 
-                        ? 'border-[#ACFF00] bg-[#ACFF00]/15 scale-105' 
-                        : 'border-[#262626] bg-[#0a0a0a] hover:bg-[#1f1f1f]'
-                }`;
-                btn.onclick = () => {
-                    selectedEmoji = emoji;
-                    const customInput = document.getElementById('custom-profile-emoji');
-                    if (customInput) customInput.value = emoji;
-                    renderEmojiPicker();
-                };
-                container.appendChild(btn);
-            });
-        }
-
-        function renderProfilesList() {
-            const container = document.getElementById('existing-profiles-container');
-            const emptyMsg = document.getElementById('empty-profiles-msg');
-            document.getElementById('profile-room-label').textContent = state.roomCode;
-            updateRoomEmojiUI();
-
-            container.innerHTML = '';
-            if (state.profiles.length === 0) {
-                emptyMsg.classList.remove('hidden');
-                return;
-            }
-            emptyMsg.classList.add('hidden');
-
-            state.profiles.forEach(profile => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'flex w-full items-center justify-between rounded-2xl border border-[#262626] bg-[#141414] p-3.5 text-left transition hover:border-[#ACFF00]/50 active:scale-[0.98]';
-                btn.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0a0a0a] text-2xl border border-[#262626]">${profile.emoji || '😎'}</span>
-                        <div>
-                            <p class="font-bold text-white">${escapeHtml(profile.name)}</p>
-                            <p class="text-xs text-zinc-500">${profile.count || 0} punti totali</p>
-                        </div>
-                    </div>
-                    <span class="text-xs font-bold text-[#ACFF00]">Scegli →</span>
-                `;
-                btn.onclick = () => {
-                    state.profileId = profile.id;
-                    localStorage.setItem('cc_profile_id', profile.id);
-                    renderDashboard();
-                    showView('view-main');
-                    showToast(`Bentornato, ${profile.name}!`);
-                };
-                container.appendChild(btn);
-            });
-        }
-
-        function renderDashboard() {
-            const myProfile = state.profiles.find(p => p.id === state.profileId);
-            if (!myProfile) return;
-
-            const rankIndex = state.profiles.findIndex(p => p.id === state.profileId);
-            const rank = rankIndex !== -1 ? rankIndex + 1 : '-';
-
-            document.getElementById('header-avatar').textContent = myProfile.emoji || '😎';
-            document.getElementById('header-name').textContent = myProfile.name;
-            document.getElementById('header-rank-badge').textContent = `#${rank}`;
-            document.getElementById('header-room').textContent = state.roomCode;
-            document.getElementById('settings-room-code').textContent = state.roomCode;
-            updateRoomEmojiUI();
-
-            document.getElementById('my-total-count').textContent = myProfile.count || 0;
-            document.getElementById('my-rank-display').textContent = `#${rank}`;
-            document.getElementById('my-rank-total').textContent = `/ ${state.profiles.length}`;
-
-            renderLeaderboard();
-            renderDashboardLastActivity();
-        }
-
-        function renderDashboardLastActivity() {
-            const myLogs = state.logs.filter(l => l.memberId === state.profileId);
-            const lastText = document.getElementById('last-activity-text');
-            const undoBtn = document.getElementById('btn-undo');
-
-            if (myLogs.length > 0) {
-                const latest = myLogs[0];
-                const timeStr = formatRelativeDate(latest.timestamp);
-                lastText.textContent = `Ultimo: ${timeStr}${latest.note ? ' • ' + latest.note : ''}`;
-                undoBtn.disabled = false;
-            } else {
-                lastText.textContent = 'Nessuna attività registrata';
-                undoBtn.disabled = true;
-            }
-        }
-
-        function renderLeaderboard() {
-            const list = document.getElementById('leaderboard-list');
-            document.getElementById('leaderboard-count-badge').textContent = `${state.profiles.length} ${state.profiles.length === 1 ? 'amico' : 'amici'}`;
-            list.innerHTML = '';
-
-            if (state.profiles.length === 0) {
-                list.innerHTML = `<div class="rounded-2xl border border-dashed border-[#262626] p-8 text-center text-sm text-zinc-500">Nessun dato in classifica.</div>`;
-                return;
-            }
-
-            const maxCount = Math.max(...state.profiles.map(p => p.count || 0), 1);
-
-            state.profiles.forEach((profile, idx) => {
-                const isMe = profile.id === state.profileId;
-                const percent = Math.round(((profile.count || 0) / maxCount) * 100);
-                let medal = `<span class="text-xs font-black text-zinc-500">#${idx + 1}</span>`;
-                if (idx === 0) medal = '<span class="text-lg">🥇</span>';
-                else if (idx === 1) medal = '<span class="text-lg">🥈</span>';
-                else if (idx === 2) medal = '<span class="text-lg">🥉</span>';
-
-                const card = document.createElement('div');
-                card.className = `rounded-2xl border p-4 transition ${
-                    isMe 
-                        ? 'border-[#ACFF00]/50 bg-[#141414] shadow-[0_0_20px_rgba(172,255,0,0.06)]' 
-                        : 'border-[#262626] bg-[#141414]'
-                }`;
-                card.innerHTML = `
-                    <div class="flex items-center justify-between mb-2.5">
-                        <div class="flex items-center gap-3 min-w-0">
-                            <div class="flex w-7 justify-center">${medal}</div>
-                            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0a0a0a] border border-[#262626] text-xl">${profile.emoji || '😎'}</span>
-                            <div class="truncate">
-                                <div class="flex items-center gap-2">
-                                    <p class="font-bold text-white truncate">${escapeHtml(profile.name)}</p>
-                                    ${isMe ? '<span class="rounded bg-[#ACFF00] px-1.5 py-0.5 text-[9px] font-black uppercase text-black">TU</span>' : ''}
-                                </div>
-                            </div>
-                        </div>
-                        <span class="text-2xl font-black tabular-nums ${isMe ? 'text-[#ACFF00]' : 'text-white'}">${profile.count || 0}</span>
-                    </div>
-                    <div class="h-1.5 w-full overflow-hidden rounded-full bg-[#262626]">
-                        <div class="h-full rounded-full transition-all duration-500 ${isMe ? 'bg-[#ACFF00]' : 'bg-zinc-500'}" style="width: ${percent}%"></div>
-                    </div>
-                `;
-                list.appendChild(card);
-            });
-        }
-
-        function renderHistoryAndStats() {
-            const totalGroup = state.profiles.reduce((sum, p) => sum + (p.count || 0), 0);
-            document.getElementById('stat-group-total').textContent = totalGroup;
-
-            const uniqueDays = new Set();
-            const currentMonth = new Date().getMonth();
-            const currentYear = new Date().getFullYear();
-            const monthCounts = {};
-
-            state.logs.forEach(log => {
-                if (!log.timestamp) return;
-                const d = new Date(log.timestamp);
-                uniqueDays.add(`${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`);
-                if (d.getMonth() === currentMonth && d.getFullYear() === currentYear) {
-                    monthCounts[log.memberId] = (monthCounts[log.memberId] || 0) + 1;
-                }
-            });
-
-            document.getElementById('stat-active-days').textContent = uniqueDays.size;
-
-            let monthLeaderName = '-';
-            let maxMonth = 0;
-            Object.entries(monthCounts).forEach(([pId, cnt]) => {
-                if (cnt > maxMonth) {
-                    maxMonth = cnt;
-                    const prof = state.profiles.find(p => p.id === pId);
-                    if (prof) monthLeaderName = prof.name;
-                }
-            });
-            document.getElementById('stat-month-leader').textContent = monthLeaderName;
-
-            const list = document.getElementById('activity-log-list');
-            list.innerHTML = '';
-
-            if (state.logs.length === 0) {
-                list.innerHTML = `<div class="rounded-2xl border border-dashed border-[#262626] p-8 text-center text-sm text-zinc-500">Ancora nessun +1 registrato in questa stanza.</div>`;
-                return;
-            }
-
-            state.logs.slice(0, 60).forEach(log => {
-                const isMine = log.memberId === state.profileId;
-                const item = document.createElement('div');
-                item.className = 'flex items-center justify-between rounded-2xl border border-[#262626] bg-[#141414] px-3.5 py-3';
-                item.innerHTML = `
-                    <div class="flex items-center gap-3 min-w-0 pr-2">
-                        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0a0a0a] border border-[#262626] text-lg">${log.emoji || '😎'}</span>
-                        <div class="min-w-0">
-                            <p class="text-sm font-semibold text-white truncate">
-                                ${escapeHtml(log.memberName || 'Utente')} <span class="text-[#ACFF00] font-black">+1</span>
-                            </p>
-                            <p class="text-[11px] text-zinc-500 truncate">
-                                ${formatFullDate(log.timestamp)}${log.note ? ' • ' + escapeHtml(log.note) : ''}
-                            </p>
-                        </div>
-                    </div>
-                    ${isMine ? `
-                        <button data-delete-id="${log.id}" aria-label="Elimina voce" class="btn-del-log shrink-0 rounded-lg border border-red-500/20 bg-red-500/10 p-2 text-red-400 transition hover:bg-red-500/20">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-                        </button>
-                    ` : ''}
-                `;
-                list.appendChild(item);
-            });
-
-            list.querySelectorAll('.btn-del-log').forEach(btn => {
-                btn.onclick = () => deleteLogEntry(btn.dataset.deleteId);
-            });
-        }
-
-        async function deleteLogEntry(logId) {
-            if (!currentUser || !state.roomCode || !state.profileId) return;
-            try {
-                const logRef = doc(db, 'rooms', state.roomCode, 'logs', logId);
-                const profileRef = doc(db, 'rooms', state.roomCode, 'members', state.profileId);
-                
-                await deleteDoc(logRef);
-                await updateDoc(profileRef, { count: increment(-1) });
-                showToast("Voce rimossa e contatore aggiornato");
-            } catch (err) {
-                console.error(err);
-                showToast("Errore durante l'eliminazione", "error");
-            }
-        }
-
-        function escapeHtml(str) {
-            const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
-        }
-        function formatRelativeDate(ms) {
-            if (!ms) return '';
-            const diffSec = Math.floor((Date.now() - ms) / 1000);
-            if (diffSec < 60) return 'Adesso';
-            if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m fa`;
-            if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h fa`;
-            const d = new Date(ms);
-            return d.toLocaleDateString('it-IT', { day: '2-digit', month: '2-digit' });
-        }
-        function formatFullDate(ms) {
-            if (!ms) return '';
-            const d = new Date(ms);
-            return d.toLocaleString('it-IT', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
-        }
-
-        // ==========================================
-        // 5. EVENT LISTENERS
-        // ==========================================
-        document.getElementById('room-form').addEventListener('submit', (e) => {
-            e.preventDefault();
-            const raw = document.getElementById('room-code-input').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '');
-            if (raw.length < 3) {
-                showToast("Usa almeno 3 lettere o numeri", "error");
-                return;
-            }
-            state.roomCode = raw;
-            state.profileId = null;
-            state.roomEmoji = '👥';
-            localStorage.setItem('cc_room_code', raw);
-            localStorage.removeItem('cc_profile_id');
-            subscribeToRoom(raw);
-            showView('view-profile');
-        });
-
-        // Sincronizza input emoji personalizzata nella creazione profilo
-        document.getElementById('custom-profile-emoji').addEventListener('input', (e) => {
-            const val = e.target.value.trim();
-            if (val) {
-                selectedEmoji = val;
-                renderEmojiPicker();
-            }
-        });
-
-        document.getElementById('create-profile-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const nameInput = document.getElementById('new-profile-name');
-            const customEmojiInput = document.getElementById('custom-profile-emoji');
-            const name = nameInput.value.trim();
-            const finalEmoji = (customEmojiInput.value.trim() || selectedEmoji || '😎');
-            if (!name || !currentUser || !state.roomCode) return;
-
-            try {
-                const docRef = await addDoc(getProfilesCollection(state.roomCode), {
-                    name,
-                    emoji: finalEmoji,
-                    count: 0,
-                    createdAt: serverTimestamp()
-                });
-                nameInput.value = '';
-                state.profileId = docRef.id;
-                localStorage.setItem('cc_profile_id', docRef.id);
-                renderDashboard();
-                showView('view-main');
-                showToast(`Benvenuto nel gruppo, ${name}!`);
-            } catch (err) {
-                console.error(err);
-                showToast("Errore creazione profilo", "error");
-            }
-        });
-
-        let isIncrementing = false;
-        document.getElementById('btn-increment').addEventListener('click', async () => {
-            if (isIncrementing || !currentUser || !state.roomCode || !state.profileId) return;
-            const myProfile = state.profiles.find(p => p.id === state.profileId);
-            if (!myProfile) return;
-
-            isIncrementing = true;
-            if (navigator.vibrate) navigator.vibrate(25);
-            const ring = document.getElementById('pulse-ring');
-            ring.classList.remove('animate-pulse-ring');
-            void ring.offsetWidth;
-            ring.classList.add('animate-pulse-ring');
-
-            const noteInput = document.getElementById('increment-note-input');
-            const note = noteInput.value.trim();
-            noteInput.value = '';
-
-            try {
-                const profileRef = doc(db, 'rooms', state.roomCode, 'members', state.profileId);
-                await updateDoc(profileRef, { count: increment(1) });
-                await addDoc(getLogsCollection(state.roomCode), {
-                    memberId: state.profileId,
-                    memberName: myProfile.name,
-                    emoji: myProfile.emoji,
-                    note: note || '',
-                    timestamp: Date.now()
-                });
-                showToast("+1 aggiunto!");
-            } catch (err) {
-                console.error(err);
-                showToast("Errore di rete, riprova", "error");
-            } finally {
-                isIncrementing = false;
-            }
-        });
-
-        document.getElementById('btn-undo').addEventListener('click', async () => {
-            const myLogs = state.logs.filter(l => l.memberId === state.profileId);
-            if (myLogs.length === 0) return;
-            await deleteLogEntry(myLogs[0].id);
-        });
-
-        document.querySelectorAll('.nav-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const tab = btn.dataset.tab;
-                state.activeTab = tab;
-
-                ['counter', 'leaderboard', 'history'].forEach(t => {
-                    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
-                });
-
-                document.querySelectorAll('.nav-btn').forEach(b => {
-                    const active = b.dataset.tab === tab;
-                    b.classList.toggle('text-[#ACFF00]', active);
-                    b.classList.toggle('text-zinc-500', !active);
-                });
-            });
-        });
-
-        // Modale Impostazioni
-        const settingsModal = document.getElementById('settings-modal');
-        document.getElementById('btn-open-settings').addEventListener('click', () => {
-            const myProfile = state.profiles.find(p => p.id === state.profileId);
-            if (myProfile) {
-                document.getElementById('edit-profile-name').value = myProfile.name || '';
-                document.getElementById('edit-profile-emoji').value = myProfile.emoji || '😎';
-            }
-            document.getElementById('edit-group-emoji').value = state.roomEmoji || '👥';
-            settingsModal.classList.remove('hidden');
-        });
-        document.getElementById('btn-close-settings').addEventListener('click', () => settingsModal.classList.add('hidden'));
-        settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) settingsModal.classList.add('hidden'); });
-
-        // Salva modifiche profilo (Nome + qualsiasi Emoji)
-        document.getElementById('edit-profile-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!currentUser || !state.roomCode || !state.profileId) return;
-            const newName = document.getElementById('edit-profile-name').value.trim();
-            const newEmoji = document.getElementById('edit-profile-emoji').value.trim() || '😎';
-            if (!newName) return;
-
-            try {
-                const profileRef = doc(db, 'rooms', state.roomCode, 'members', state.profileId);
-                await updateDoc(profileRef, {
-                    name: newName,
-                    emoji: newEmoji
-                });
-                showToast("Profilo aggiornato!");
-                settingsModal.classList.add('hidden');
-            } catch (err) {
-                console.error(err);
-                showToast("Errore aggiornamento profilo", "error");
-            }
-        });
-
-        // Salva emoji gruppo (salvata in _room_meta dentro members per compatibilità con le Rules esistenti)
-        document.getElementById('edit-group-form').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            if (!currentUser || !state.roomCode) return;
-            const newEmoji = document.getElementById('edit-group-emoji').value.trim() || '👥';
-
-            try {
-                await setDoc(getRoomMetaDoc(state.roomCode), {
-                    name: '_room_meta',
-                    count: 0,
-                    emoji: newEmoji
-                }, { merge: true });
-                state.roomEmoji = newEmoji;
-                localStorage.setItem('cc_room_emoji', newEmoji);
-                updateRoomEmojiUI();
-                showToast("Emoji del gruppo aggiornata!");
-            } catch (err) {
-                console.error(err);
-                showToast("Errore aggiornamento gruppo", "error");
-            }
-        });
-
-        document.getElementById('btn-copy-room').addEventListener('click', () => {
-            const temp = document.createElement('input');
-            temp.value = state.roomCode;
-            document.body.appendChild(temp);
-            temp.select();
-            document.execCommand('copy');
-            document.body.removeChild(temp);
-            showToast("Codice stanza copiato!");
-        });
-
-        document.getElementById('btn-switch-profile').addEventListener('click', () => {
-            settingsModal.classList.add('hidden');
-            state.profileId = null;
-            localStorage.removeItem('cc_profile_id');
-            showView('view-profile');
-        });
-
-        function leaveRoom() {
-            settingsModal.classList.add('hidden');
-            unsubscribeAll();
-            state.roomCode = null;
-            state.profileId = null;
-            state.roomEmoji = '👥';
-            state.profiles = [];
-            state.logs = [];
-            localStorage.removeItem('cc_room_code');
-            localStorage.removeItem('cc_profile_id');
-            localStorage.removeItem('cc_room_emoji');
-            document.getElementById('room-code-input').value = '';
-            showView('view-room');
-        }
-        document.getElementById('btn-leave-room').addEventListener('click', leaveRoom);
-        document.getElementById('btn-change-room-from-profile').addEventListener('click', leaveRoom);
-
-        // ==========================================
-        // 6. AVVIO APP
-        // ==========================================
-        async function initApp() {
-            renderEmojiPicker();
-            try {
-                if (!firebaseConfig) {
-                    throw new Error("Configurazione database mancante.");
-                }
-                const app = initializeApp(firebaseConfig);
-                auth = getAuth(app);
-                db = getFirestore(app);
-
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-                currentUser = auth.currentUser;
-
-                if (state.roomCode) {
-                    subscribeToRoom(state.roomCode);
-                    if (state.profileId) {
-                        showView('view-main');
-                    } else {
-                        showView('view-profile');
-                    }
-                } else {
-                    showView('view-room');
-                }
-            } catch (err) {
-                console.error("Errore init:", err);
-                showToast("Impossibile connettersi al cloud", "error");
-                showView('view-room');
-            } finally {
-                hideLoading();
-            }
-        }
-
-        window.addEventListener('load', initApp);
-    </script>
+    <!-- Entry point modulare -->
+    <script type="module" src="js/app.js"></script>
 </body>
 </html>
